@@ -60,18 +60,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes rbin{0%{transform:scale(1.5);opacity:0}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){#rb .rn,#rb .rn::after,#rb>div{animation:none}}
 #quiz{position:absolute;inset:0;pointer-events:none;text-align:center}
-#qen{position:absolute;left:50%;top:calc(50% - 92px);transform:translateX(-50%);font:24px/1.1 'Black Ops One',sans-serif;text-shadow:0 2px 0 #000,0 0 10px #000;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
-#qhp{position:absolute;left:50%;top:calc(50% - 58px);transform:translateX(-50%);height:5px;width:120px;background:rgba(0,0,0,.6);border-radius:3px;overflow:hidden}
-#qinfo{position:absolute;left:50%;top:calc(50% + 46px);transform:translateX(-50%);font-size:12px;opacity:.85;text-shadow:0 1px 2px #000;white-space:nowrap}
+#qen{position:absolute;left:50%;top:calc(50% - 66px);transform:translateX(-50%);font:17px/1.1 'Black Ops One',sans-serif;text-shadow:0 2px 0 #000,0 0 10px #000;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#qhp{position:absolute;left:50%;top:calc(50% - 42px);transform:translateX(-50%);height:4px;width:90px;background:rgba(0,0,0,.6);border-radius:3px;overflow:hidden}
+#qinfo{position:absolute;left:50%;top:calc(50% + 32px);transform:translateX(-50%);font-size:11px;opacity:.85;text-shadow:0 1px 2px #000;white-space:nowrap}
 #qhp b{display:block;height:100%;background:var(--red);width:100%;transition:width .15s}
-#qopts{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);width:min(430px,82vw);align-items:center}
+#qopts{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);width:min(300px,62vw);align-items:center}
 #qopts .gap{grid-column:2}
-#qopts button{pointer-events:auto;touch-action:none;min-height:60px;border-radius:12px;border:2px solid rgba(217,201,165,.8);background:rgba(34,24,15,.62);backdrop-filter:blur(2px);font-family:var(--km);font-size:26px;line-height:1.2;padding:6px 8px;box-shadow:0 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.15);letter-spacing:0}
+#qopts button{pointer-events:auto;touch-action:none;min-height:44px;border-radius:10px;border:2px solid rgba(217,201,165,.8);background:rgba(34,24,15,.62);backdrop-filter:blur(2px);font-family:var(--km);font-size:18px;line-height:1.2;padding:4px 6px;box-shadow:0 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.15);letter-spacing:0}
 #qopts button:disabled{opacity:.45}
 #o0{grid-column:1}#o1{grid-column:3}
 #qopts button.ok{background:#1f6b2c;border-color:#7fe08f}
 #qopts button.no{background:#7a1414;border-color:#ff8a8a}
-#qopts button small{display:block;font:11px 'Special Elite',monospace;opacity:.7}
+#qopts button small{display:block;font:9px 'Special Elite',monospace;opacity:.6}
 #br{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
 #wpn{text-align:right;text-shadow:0 2px 2px #000}
 #wname{font-size:14px}
@@ -130,7 +130,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
 #mwlv button{margin:0 6px 6px 0}
 #mwst{font-size:14px;max-width:560px}
 .on-mw{color:#7dff8a}
-@media (max-height:430px){#round{font-size:34px}#qopts button{min-height:50px;font-size:21px}#qen{top:calc(50% - 80px)}#qhp{top:calc(50% - 50px)}#qinfo{top:calc(50% + 38px)}#act{width:84px;height:84px}#qen{font-size:19px}}
+@media (max-height:430px){#round{font-size:34px}#qopts button{min-height:42px;font-size:17px}#qen{top:calc(50% - 60px)}#qhp{top:calc(50% - 38px)}#qinfo{top:calc(50% + 30px)}#act{width:84px;height:84px}#qen{font-size:19px}}
 @media (prefers-reduced-motion:reduce){#msg,#toast,#hurt{transition:none}}
 </style>
 </head>
@@ -688,7 +688,7 @@ function answer(i){
   if(w.mag<=0){if(w.res<=0){toast('Out of ammo — buy more at its wall');return}startReload();return}
   const st=store.words[Q.w.en]||(store.words[Q.w.en]={c:0,w:0});
   if(i===Q.correct){st.c++;correctN++;$('o'+i).classList.add('ok');w.mag--;fire(tgt);if(!tgt)toast('Missed! Point your crosshair at a zombie');Q.lock=.18;setTimeout(()=>{pickWord()},180);if(w.mag<=0&&w.res>0)setTimeout(startReload,200)}
-  else{st.w++;wrongN++;missed[Q.w.en]=Q.w.km;$('o'+i).classList.add('no');$('o'+Q.correct).classList.add('ok');sfxWrong();hurt(1,'Wrong: '+Q.w.en+' = '+Q.w.km);Q.lock=1.1;setTimeout(()=>{pickWord()},1100)}
+  else{st.w++;wrongN++;missed[Q.w.en]=Q.w.km;$('o'+i).classList.add('no');$('o'+Q.correct).classList.add('ok');tone(1800,.03,'square',.08);tone(900,.04,'square',.06,.03);toast('No shot — '+Q.w.en+' = '+Q.w.km);Q.lock=.9;setTimeout(()=>{pickWord()},900)}
   saveStore();updHUD()}
 function startReload(){const w=wpn();if(me.reload>0||w.res<=0||w.mag>=Math.round(WEAPONS[w.i].mag*capMul()))return;me.reload=1.4;tone(300,.05,'square',.1);tone(500,.05,'square',.1,1.2)}
 let recoil=0;
