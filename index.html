@@ -107,7 +107,16 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
 .note{font-size:12px;opacity:.7;max-width:560px}
 #how{max-width:600px;font-size:14px}
 #how li{margin:3px 0}
-#over .big{font:24px 'Black Ops One',sans-serif;color:var(--amber)}
+#over .big{font:clamp(26px,6vh,40px)/1.1 'Black Ops One',sans-serif;color:var(--amber);text-shadow:0 0 14px #a60}
+#over .scroll{overflow-x:auto;max-width:640px}
+#ovtab{border-collapse:collapse;min-width:100%;font-size:15px;background:rgba(0,0,0,.45)}
+#ovtab th,#ovtab td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.15);text-align:left;white-space:nowrap}
+#ovtab th{font:13px 'Black Ops One',sans-serif;color:var(--red);letter-spacing:1px}
+#ovtab td.n,#ovtab th:not(:first-child){text-align:right}
+#ovtab tr.me td{color:var(--amber)}
+#hud.out #quiz,#hud.out #br,#hud.out #xh,#hud.out #tl,#hud.out #stick{display:none}
+#spec{display:none;position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.65);border:1px solid var(--red);border-radius:8px;padding:8px 14px;white-space:nowrap}
+#hud.out #spec{display:block}
 #topbtns{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;gap:6px;z-index:5}
 #topbtns button{border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);border-radius:8px;padding:6px 9px;font-size:13px}
 #hud.on~#topbtns{right:auto;left:50%;transform:translateX(-50%)}
@@ -132,6 +141,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
   <div id="xh"></div>
   <div id="rb"><div><div class="rl">ROUND</div><div class="rn" id="rbn">1</div><div class="rc" id="rbc"></div><div class="rk km" id="rbk"></div></div></div>
   <div id="hs">HEADSHOT ×2</div>
+  <div id="spec"></div>
   <div id="rot">↻ Turn your phone sideways for the best view</div>
   <div id="msg"></div><div id="toast"></div>
   <div id="quiz">
@@ -157,20 +167,19 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
   <p class="kt km">ខ្មោចឆៅ</p>
   <div class="row"><label>Name <input id="nm" maxlength="12" value="Player"></label></div>
   <div class="row"><button class="btn sm" id="bmw">✎ My words</button><button class="btn sm" id="baim"></button><span id="mwlabel" class="note"></span></div>
-  <div class="row"><button class="btn" id="bsolo">Play solo</button><button class="btn red" id="bhost">Host a squad</button></div>
+  <div class="row"><button class="btn" id="bsolo">Play solo</button><button class="btn red" id="bmp">Multiplayer</button></div>
+  <p class="note">Best round: <span id="best">–</span></p>
+</div>
+
+<div class="ov" id="mp">
+  <h1>MULTIPLAYER</h1>
+  <p>Up to 4 players. Everyone shoots with their own words: set yours in ✎ My words before you join. <span id="mpwords" class="note"></span></p>
   <div class="row" id="acct" style="display:none"><button class="btn sm" id="bsign">Sign in with Google</button><span id="acctst" class="note"></span></div>
-  <div class="row"><input id="code" maxlength="4" placeholder="CODE" autocomplete="off"><button class="btn sm" id="bjoin">Join squad</button><span id="netst" class="note"></span></div>
+  <div class="row"><button class="btn red" id="bhost">Host a squad</button></div>
+  <div class="row"><input id="code" maxlength="4" placeholder="CODE" autocomplete="off"><button class="btn sm" id="bjoin">Join squad</button></div>
+  <p id="netst" class="note"></p>
   <div id="lobby"><div>Squad code <span id="lcode"></span></div><div id="lplayers" class="note"></div><div class="row"><button class="btn" id="bstart">Start game</button><button class="btn sm" id="bleave">Leave</button></div><div id="lwait" class="note"></div></div>
-  <details id="how"><summary>How to play</summary><ul>
-    <li>Move with the left side of the screen (or WASD). Look by dragging on the right side (or click and use the mouse).</li>
-    <li>Point your crosshair at a zombie (it turns red), then tap the Khmer beside the crosshair that matches the English word above it (or press 1 / 2) to shoot. Your aiming thumb can slide over the answers to aim; only a quick tap picks one. Aim help (phones) pulls the crosshair onto nearby zombies. A right answer while not aimed is a miss and wastes a bullet.</li>
-    <li>Your starting pistol kills with 1 word for rounds 1–5, 2 words for 6–10, 3 words for 11–15. Stronger guns stay one-word kills for longer.</li>
-    <li>5 hearts each round. Lose them all and you're down for 30 seconds; a teammate can hold the action button by you to revive you with 1 heart.</li>
-    <li>Rebuild windows (up to 5 planks), open doors, buy guns off the walls and perks from the machines with the action button (or E). Every kill is 100 points.</li>
-    <li>Every 5 rounds a Max Ammo drops for the whole squad.</li>
-    <li>✎ My words: type your own list and the gun only uses those words, over and over.</li>
-  </ul></details>
-  <p class="note">Up to 4 players. Friends open this same page and enter your code. Best round: <span id="best">–</span></p>
+  <div class="row"><button class="btn sm" id="bmpback">Back</button></div>
 </div>
 
 <div class="ov" id="mw">
@@ -186,7 +195,8 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
 <div class="ov" id="over">
   <h1>GAME OVER</h1>
   <p class="big" id="ovr"></p>
-  <p id="ovs"></p>
+  <div class="scroll"><table id="ovtab"><thead><tr><th>Player</th><th>Kills</th><th>Downs</th><th>Survived</th><th>Words right</th><th>Points</th></tr></thead><tbody id="ovt"></tbody></table></div>
+  <p id="ovs" class="note"></p>
   <div id="missedw"><p>Words to review:</p><div id="missed" class="km"></div></div>
   <div class="row"><button class="btn" id="bagain">Back to menu</button></div>
 </div>
@@ -596,6 +606,8 @@ function parseMy(text){const out=[],bad=[],seen=new Set();
     const f=byKm.get(km);out.push({c:f?f.c:-1,t:1,en,km,my:1})}
   return {list:out,bad}}
 let myList=[],myQueue=[];
+let _wcT=null,_wcN=0;
+function myWordCount(){if(!MY.on)return 0;if(_wcT!==MY.text){_wcT=MY.text;_wcN=parseMy(MY.text).list.length}return _wcN}
 function loadMyList(){myList=MY.on?parseMy(MY.text).list:[];myQueue=[]}
 function nextMy(){if(!myQueue.length){myQueue=myList.slice();for(let i=myQueue.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[myQueue[i],myQueue[j]]=[myQueue[j],myQueue[i]]}
     if(Q&&myQueue.length>1&&myQueue[0].en===Q.w.en)myQueue.push(myQueue.shift())}return myQueue.shift()}
@@ -640,7 +652,7 @@ function gamePeers(){return peersList().filter(p=>p.presence&&p.presence.v===1&&
 let lastSend=0;
 function pushPresence(now){
   if(!net||now-lastSend<(isHost?90:110))return;lastSend=now;
-  const pr={v:1,nm:me.name,p:[+me.x.toFixed(2),+me.z.toFixed(2),+me.yaw.toFixed(2)],hp:me.hearts,dn:me.down>0?Math.ceil(me.down):0,dd:me.dead?1:0,sc:me.points,wp:wpn().i,rv:reviveT>0&&reviveWho?{p:reviveWho,t:+reviveT.toFixed(2)}:null,q:myEvents.slice(),host:isHost?1:0,md:mode};
+  const pr={v:1,st:[killsN,me.downs|0,Math.round(me.aliveT||0),correctN],wc:myWordCount(),nm:me.name,p:[+me.x.toFixed(2),+me.z.toFixed(2),+me.yaw.toFixed(2)],hp:me.hearts,dn:me.down>0?Math.ceil(me.down):0,dd:me.dead?1:0,sc:me.points,wp:wpn().i,rv:reviveT>0&&reviveWho?{p:reviveWho,t:+reviveT.toFixed(2)}:null,q:myEvents.slice(),host:isHost?1:0,md:mode};
   if(isHost&&G)pr.H=packWorld();
   net.presence(pr).catch(()=>{})}
 function packWorld(){return {r:G.r,ph:G.ph,pt:Math.ceil(G.pt),z:G.z.filter(z=>z.st!=='gone').slice(0,26).map(z=>[z.id,Math.round(z.x*10),Math.round(z.z*10),Math.round(z.hp*100),z.st,Math.round(z.ry*100),z.f?1:0]),w:G.w.slice(),d:G.d,k:G.k.slice(-16),ma:G.ma,go:G.go,nid:G.nid,sl:G.spawnLeft}}
@@ -721,12 +733,26 @@ const stickV={x:0,y:0};
 function speed(){return me.perks.swift?6:5}
 function hurt(n,why){if(me.down||me.dead)return;me.hearts=Math.max(0,me.hearts-n);sfxHurt();const h=$('hurt');h.style.opacity=1;setTimeout(()=>h.style.opacity=0,250);if(why)toast(why);if(me.hearts<=0)goDown();updHUD()}
 function goDown(){
+  countDown();
   if(!net||gamePeers().filter(p=>p.presence.md==='game').length===0){endGame();return}
   me.down=30;me.perks={};toast('Down! A teammate can revive you');updHUD()}
+function countDown(){me.downs++}
+let specIdx=0,specPeer=null;
+function spectate(dt){
+  $('hud').classList.add('out');$('down').classList.remove('on');gunHolder.visible=false;wordSpr.visible=false;
+  const alive=gamePeers().filter(p=>p.presence.md==='game'&&!p.presence.dd&&Array.isArray(p.presence.p));
+  const sp=$('spec');
+  if(!alive.length){sp.textContent='Everyone is out';camera.position.set(me.x,1.62,me.z);return}
+  const p=alive[((specIdx%alive.length)+alive.length)%alive.length];specPeer=p.peer;
+  const o=others.get(p.peer);const x=o?o.g.position.x:+p.presence.p[0],z=o?o.g.position.z:+p.presence.p[1],yaw=+p.presence.p[2]||0;
+  if(o)o.g.visible=false;
+  camera.position.set(x,p.presence.dn?.55:1.62,z);camera.rotation.set(0,yaw,p.presence.dn?.4:0);
+  sp.textContent='You\'re out · watching '+String(p.presence.nm||'Player').slice(0,12)+(alive.length>1?' · tap to switch':'')}
 function revive(){me.down=0;me.hearts=1;toast('Revived!');updHUD()}
 function endGame(){if(isHost&&G)G.go=1;showOver()}
 function localTick(dt,now){
-  if(me.dead){camera.position.set(me.x,1.6,me.z);return}
+  if(me.dead){spectate(dt);return}
+  if(G&&!G.go)me.aliveT+=dt;
   // movement
   let mx=0,mz=0;
   if(!me.down){if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;mx+=stickV.x;mz+=stickV.y}
@@ -747,7 +773,7 @@ function localTick(dt,now){
   // downed timer
   if(me.down>0){me.down-=dt;$('dtxt').textContent='Bleeding out in '+Math.ceil(me.down)+'s — a teammate can revive you';
     for(const p of gamePeers()){const rv=p.presence.rv;if(rv&&rv.p===myPeer&&rv.t>=3){revive();break}}
-    if(me.down<=0){me.down=0;me.dead=true;toast('You bled out. Back next round.')}}
+    if(me.down<=0){me.down=0;me.dead=true;specIdx=0;toast('You bled out. You\'re out — watching your squad.')}}
   $('down').classList.toggle('on',me.down>0);
   // targeting
   target=null;let bd=1e9;
@@ -846,7 +872,6 @@ function roundBanner(){const show=G.ph==='pre'&&!G.go;$('rb').classList.toggle('
   const t=Math.max(0,Math.ceil(G.pt));$('rbc').textContent=(G.r===0?'They\'re coming… ':'Rebuild the windows! ')+t}
 function onRoundStart(first){
   sfxRound();me.plankPts=0;
-  if(me.dead){me.dead=false;me.down=0;me.x=rnd(-3,3);me.z=rnd(0,4);me.weps=[{i:0,mag:8,res:40}];me.cur=0;showGun(0);me.perks={}}
   me.hearts=maxHearts();
   if(G.r%5===1&&G.r>1)toast('Weapons need more words now — check the info under the word');
   updHUD()}
@@ -869,7 +894,7 @@ function syncOthers(dt){
     if(!o||o.name!==label){if(o)scene.remove(o.g);o=makeSoldier(PCOL[slot%4]||0xffffff,label);o.name=label;others.set(p.peer,o);o.g.position.set(+pr.p[0],0,+pr.p[1])}
     const g=o.g;g.position.x+=(+pr.p[0]-g.position.x)*Math.min(1,dt*10);g.position.z+=(+pr.p[1]-g.position.z)*Math.min(1,dt*10);
     let dr=(+pr.p[2]+Math.PI)-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*Math.min(1,dt*10);
-    g.rotation.z=pr.dn?Math.PI/2:0;g.position.y=pr.dn?.25:0;g.visible=!pr.dd}
+    g.rotation.z=pr.dn?Math.PI/2:0;g.position.y=pr.dn?.25:0;g.visible=!pr.dd&&!(me.dead&&p.peer===specPeer)}
   for(const [k,o] of others)if(!ids.has(k)){scene.remove(o.g);others.delete(k)}}
 function allOrder(){return [myPeer,...gamePeers().map(p=>p.peer)].sort()}
 
@@ -890,19 +915,28 @@ function showMsg(t,s){$('msg').textContent=t;$('msg').classList.add('on');msgT=s
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');toastT=2.2}
 
 /* ---------------- flow ---------------- */
-function resetMe(){Object.assign(me,{x:rnd(-2,2),z:rnd(1,3),yaw:Math.PI,pitch:0,hearts:5,points:500,weps:[{i:0,mag:8,res:40}],cur:0,perks:{},down:0,dead:false,reload:0,hitCd:0,plankPts:0});me.name=($('nm').value||'Player').slice(0,12);showGun(0)}
+function resetMe(){Object.assign(me,{downs:0,aliveT:0,x:rnd(-2,2),z:rnd(1,3),yaw:Math.PI,pitch:0,hearts:5,points:500,weps:[{i:0,mag:8,res:40}],cur:0,perks:{},down:0,dead:false,reload:0,hitCd:0,plankPts:0});me.name=($('nm').value||'Player').slice(0,12);showGun(0)}
 function resetVisuals(){for(const [,v] of zVis)scene.remove(v.g);zVis.clear();DOORS.forEach(d=>{d.open=false;d.g.visible=d.sp.visible=true});open.fill(false);open[0]=true;lastRound=0;rbShown=-1;WINDOWS.forEach(w=>{w.prevN=undefined});appliedKills.clear();appliedMa=0;correctN=wrongN=killsN=0;for(const k in missed)delete missed[k]}
 function startGame(asHost){
   audio();if(isTouch){try{const el=document.documentElement;const go=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
     if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().then(go,()=>{});else go()}catch(e){}}resetVisuals();resetMe();isHost=asHost;if(asHost){G=newWorld();G.pt=7}else{G=G||newWorld()}
-  mode='game';$('menu').classList.remove('on');$('over').classList.remove('on');$('hud').classList.add('on');
+  $('hud').classList.remove('out');statsSeen.clear();mode='game';$('menu').classList.remove('on');$('mp').classList.remove('on');$('mw').classList.remove('on');$('over').classList.remove('on');$('hud').classList.add('on');
   loadMyList();pickWord();updHUD();if(myList.length)toast('Using your '+myList.length+' words');if(!isTouch)$('bl').textContent='WASD move · click to aim with mouse · 1/2 answer · E action · R reload · Q swap'}
+const statsSeen=new Map();
+function noteStats(){for(const p of gamePeers()){const pr=p.presence;if(pr.md!=='game'&&pr.md!=='over')continue;const st=Array.isArray(pr.st)?pr.st:[0,0,0,0];
+  statsSeen.set(p.peer,{nm:String(pr.nm||'Player').slice(0,12),k:st[0]|0,d:st[1]|0,t:st[2]|0,w:st[3]|0,sc:pr.sc|0})}}
+const fmtT=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 function showOver(){
   if(mode!=='game')return;mode='over';$('hud').classList.remove('on');$('down').classList.remove('on');
   if(document.pointerLockElement)document.exitPointerLock();
   const r=G?G.r:0;if(r>(store.best|0)){store.best=r;saveStore()}$('best').textContent=store.best||'–';
-  $('ovr').textContent='You survived '+r+' round'+(r===1?'':'s');
-  $('ovs').textContent=killsN+' kills · '+correctN+' words right · '+wrongN+' wrong · '+me.points+' points';
+  noteStats();
+  $('ovr').textContent=(net&&statsSeen.size?'Your squad survived ':'You survived ')+r+' round'+(r===1?'':'s');
+  const rows=[{nm:me.name+' (you)',k:killsN,d:me.downs|0,t:Math.round(me.aliveT||0),w:correctN,sc:me.points,me:1},...statsSeen.values()];
+  const tb=$('ovt');tb.textContent='';
+  for(const r_ of rows){const tr=document.createElement('tr');if(r_.me)tr.className='me';
+    [r_.nm,r_.k,r_.d,fmtT(r_.t),r_.w,r_.sc].forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v);if(i)td.className='n';tr.appendChild(td)});tb.appendChild(tr)}
+  $('ovs').textContent=wrongN?wrongN+' wrong answer'+(wrongN>1?'s':'')+' this game.':'No wrong answers this game!';
   const m=$('missed');m.textContent='';const ks=Object.keys(missed);$('missedw').style.display=ks.length?'':'none';
   ks.forEach(en=>{const d=document.createElement('div');d.textContent=en+' = '+missed[en];m.appendChild(d)});
   $('over').classList.add('on')}
@@ -922,7 +956,7 @@ function loop(now){
     if(isHost&&G)hostTick(dt);
     if(G){syncWorld(dt,now);checkKills();roundBanner()}
     localTick(dt,now);syncOthers(dt);
-    boardT-=dt;if(boardT<=0){boardT=.5;updBoard();updHUD()}
+    boardT-=dt;if(boardT<=0){boardT=.5;updBoard();updHUD();noteStats()}
   }else{
     orbit+=dt*.05;camera.position.set(Math.sin(orbit)*26,7+Math.sin(orbit*.7)*1.5,Math.cos(orbit)*26-4);camera.lookAt(4,1.5,-4);
     if(G&&net&&!isHost&&mode==='lobby'){const hp=gamePeers().find(p=>p.presence.host&&p.presence.H&&p.presence.md==='game');if(hp){unpackWorld(hp.presence.H);startGame(false)}}
@@ -953,7 +987,7 @@ act.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();au
 $('swap').addEventListener('pointerdown',e=>{e.stopPropagation();swapW()});
 // touch: left = stick, right = look
 const touches={};let stickId=null,stickO=null;const stickEl=$('stick');
-canvas.addEventListener('pointerdown',e=>{if(mode!=='game')return;audio();
+canvas.addEventListener('pointerdown',e=>{if(mode!=='game')return;audio();if(me.dead){specIdx++;return}
   if(e.pointerType==='mouse'){if(!document.pointerLockElement)try{canvas.requestPointerLock()?.catch?.(()=>{})}catch(_){}touches[e.pointerId]={x:e.clientX,y:e.clientY,look:true};return}
   if(e.clientX<innerWidth*.42&&stickId===null){stickId=e.pointerId;stickO={x:e.clientX,y:e.clientY};stickEl.style.display='block';stickEl.style.left=(e.clientX-60)+'px';stickEl.style.top=(e.clientY-60)+'px'}
   else touches[e.pointerId]={x:e.clientX,y:e.clientY,look:true};
@@ -1031,13 +1065,17 @@ async function connect(code,asHost){
   mode='lobby';$('lobby').classList.add('on');$('lcode').textContent=code.toUpperCase();$('bstart').style.display=asHost?'':'none';
   $('lwait').textContent=asHost?'Tell friends to open this page and type the code.':'Waiting for the host to start…';return true}
 function renderLobby(){if(!net)return;const p=net.myPeer&&net.myPeer();if(p)myPeer=p;
-  const names=[me.name||$('nm').value||'Player',...gamePeers().map(p=>String(p.presence.nm||'Player').slice(0,12))];
+  const wl=n=>n>0?' ('+n+' own words)':' (game words)';
+  const names=[(me.name||$('nm').value||'Player')+wl(myWordCount()),...gamePeers().map(p=>String(p.presence.nm||'Player').slice(0,12)+wl(p.presence.wc|0))];
   const t=names.map((n,i)=>(PLET[i]||'')+' '+n).join(' · ')+'  ('+names.length+'/4)';if($('lplayers').textContent!==t)$('lplayers').textContent=t}
 function leaveNet(){if(net){try{net.leave()}catch(e){}}net=null;myPeer='solo';isHost=true;$('lobby').classList.remove('on');if(mode==='lobby')mode='menu'}
 $('bhost').onclick=async()=>{audio();leaveNet();me.name=($('nm').value||'Player').slice(0,12);const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');await connect(code,true)};
 $('bjoin').onclick=async()=>{audio();const code=($('code').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4){setNetSt('Type the 4-letter code.');return}leaveNet();me.name=($('nm').value||'Player').slice(0,12);await connect(code,false)};
 $('bstart').onclick=()=>{if(!net)return;startGame(true)};
 $('bleave').onclick=()=>{leaveNet()};
+const mpWordsLbl=()=>{const n=myWordCount();$('mpwords').textContent=n?'You: '+n+' of your words.':'You: the game\'s word list.'};
+$('bmp').onclick=()=>{audio();mpWordsLbl();$('menu').classList.remove('on');$('mp').classList.add('on')};
+$('bmpback').onclick=()=>{leaveNet();setNetSt('');$('mp').classList.remove('on');$('menu').classList.add('on')};
 $('nm').addEventListener('input',()=>{me.name=($('nm').value||'Player').slice(0,12);if(net)net.presence({nm:me.name}).catch(()=>{})});
 try{const n=localStorage.getItem('kzName');if(n)$('nm').value=n}catch(e){}
 $('nm').addEventListener('change',()=>{try{localStorage.setItem('kzName',$('nm').value)}catch(e){}});
