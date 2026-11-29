@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #xh.head{border-color:#ffd23a;box-shadow:0 0 12px #ffd23a;transform:scale(.8)}
 #hs{position:absolute;left:50%;top:calc(50% - 22px);transform:translate(-50%,-50%);font:18px 'Black Ops One',sans-serif;color:#ffd23a;text-shadow:0 2px 0 #000;opacity:0;pointer-events:none;white-space:nowrap}
 #hs.on{animation:hs .7s ease-out}
-#pinfo{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(194px + env(safe-area-inset-bottom));max-width:min(300px,40vw);background:rgba(10,8,6,.85);border:2px solid var(--amber);border-radius:10px;padding:8px 12px;display:none;text-align:left;box-shadow:0 0 18px rgba(0,0,0,.6)}
+#pinfo{position:absolute;right:calc(120px + env(safe-area-inset-right));bottom:calc(192px + env(safe-area-inset-bottom));max-width:min(300px,40vw);background:rgba(10,8,6,.85);border:2px solid var(--amber);border-radius:10px;padding:8px 12px;display:none;text-align:left;box-shadow:0 0 18px rgba(0,0,0,.6)}
 #pinfo.on{display:block}
 #pinfo b{display:block;font:16px 'Black Ops One',sans-serif}
 #pinfo span{display:block;font-size:14px;line-height:1.35;margin-top:3px}
@@ -86,7 +86,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #wname{font-size:14px}
 #ammo{font:24px/1 'Black Ops One',sans-serif}
 #ammo.low{color:var(--red)}
-#act{width:96px;height:96px;border-radius:50%;border:3px solid var(--amber);background:rgba(40,25,10,.85);font-size:13px;line-height:1.15;padding:8px;display:none;box-shadow:0 0 16px rgba(242,179,61,.4)}
+#act{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(192px + env(safe-area-inset-bottom));pointer-events:auto;width:96px;height:96px;border-radius:50%;border:3px solid var(--amber);background:rgba(40,25,10,.85);font-size:13px;line-height:1.15;padding:8px;display:none;box-shadow:0 0 16px rgba(242,179,61,.4)}
 #act.on{display:block}
 #act.poor{border-color:#777;color:#aaa;box-shadow:none}
 #act.held{background:var(--amber);color:#000}
@@ -94,7 +94,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #swap.on{display:block}
 #rl{border:2px solid var(--amber);background:rgba(40,25,10,.85);border-radius:10px;padding:8px 14px;font-size:14px;min-height:42px;pointer-events:auto}
 #rl:disabled{opacity:.35}
-#bl{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));font-size:11px;opacity:.6;pointer-events:none;max-width:30vw}
 #stick{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);display:none;pointer-events:none}
 #stick b{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.35)}
 #hurt{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(160,0,0,.75));opacity:0;transition:opacity .25s}
@@ -141,7 +140,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
 #mwlv button{margin:0 6px 6px 0}
 #mwst{font-size:14px;max-width:560px}
 .on-mw{color:#7dff8a}
-@media (max-height:430px){#round{font-size:34px}#qopts button{font-size:20px}#o0,#o1{min-height:54px;bottom:calc(106px + env(safe-area-inset-bottom))}#pinfo{bottom:calc(170px + env(safe-area-inset-bottom))}#qen{font-size:19px}#act{width:84px;height:84px}#qen{font-size:19px}}
+@media (max-height:430px){#round{font-size:34px}#qopts button{font-size:20px}#o0,#o1{min-height:54px;bottom:calc(106px + env(safe-area-inset-bottom))}#pinfo{bottom:calc(168px + env(safe-area-inset-bottom));right:calc(108px + env(safe-area-inset-right))}#act{bottom:calc(168px + env(safe-area-inset-bottom))}#qen{font-size:19px}#act{width:84px;height:84px}#qen{font-size:19px}}
 @media (prefers-reduced-motion:reduce){#msg,#toast,#hurt{transition:none}}
 </style>
 </head>
@@ -154,6 +153,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
   <div id="xh"></div>
   <div id="rb"><div><div class="rl">ROUND</div><div class="rn" id="rbn">1</div><div class="rc" id="rbc"></div><div class="rk km" id="rbk"></div></div></div>
   <div id="hs">HEADSHOT!</div>
+  <button id="act"></button>
   <div id="pinfo"><b id="pin"></b><span id="pid"></span><small id="pic"></small></div>
   <div id="spec"></div>
   
@@ -168,9 +168,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
     <div id="wpn"><div id="wname"></div><div id="ammo"></div></div>
     <button id="swap">Swap ⇄</button>
     <button id="rl">Reload ⟳</button>
-    <button id="act"></button>
   </div>
-  <div id="bl">Left side: move · Right side: look</div>
   <div id="stick"><b></b></div>
 </div>
 <div id="turn"><div><div class="ph"></div><b>Turn your phone sideways</b><p>Khmer Zombies plays in landscape only.</p></div></div>
@@ -627,7 +625,19 @@ const dropG=new THREE.Group();{const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.
 /* ---------------- audio ---------------- */
 let AC=null,master=null,sndOn=true,musicNode=null;
 try{sndOn=localStorage.getItem('kzSnd')!=='0'}catch(e){}
-function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=sndOn?1:0;master.connect(AC.destination);startMusic()}catch(e){AC=null}}
+let musicBus=null;
+function audio(){
+  if(AC){if(AC.state!=='running'&&!document.hidden)AC.resume().catch(()=>{});return}
+  try{AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+    master=AC.createGain();master.gain.value=sndOn?1:0;
+    // a limiter keeps many sounds at once from clipping and crackling
+    const lim=AC.createDynamicsCompressor();lim.threshold.value=-12;lim.knee.value=8;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.25;
+    master.connect(lim).connect(AC.destination);musicBus=AC.createGain();musicBus.connect(master);startMusic();
+    if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){AC=null}}
+// keep sound alive: resume after the phone pauses it, rest it while the page is hidden
+['pointerdown','touchend','keydown'].forEach(t=>addEventListener(t,()=>{if(AC&&AC.state!=='running'&&!document.hidden)AC.resume().catch(()=>{});if(window.__sil&&window.__sil.paused){const pr=window.__sil.play();if(pr&&pr.catch)pr.catch(()=>{})}},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else AC.resume().catch(()=>{})});
+function duckMusic(sec){if(!musicBus)return;const t=AC.currentTime;musicBus.gain.cancelScheduledValues(t);musicBus.gain.setValueAtTime(musicBus.gain.value,t);musicBus.gain.linearRampToValueAtTime(.25,t+.05);musicBus.gain.setValueAtTime(.25,t+sec);musicBus.gain.linearRampToValueAtTime(1,t+sec+.4)}
 let noiseBuf=null;
 function nbuf(){if(noiseBuf)return noiseBuf;noiseBuf=AC.createBuffer(1,AC.sampleRate*1,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noiseBuf}
 function env(node,t,a,peak,dec){node.gain.setValueAtTime(0.0001,t);node.gain.exponentialRampToValueAtTime(peak,t+a);node.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
@@ -678,10 +688,10 @@ let droneG=null,boxG=null,boxNext=0,boxStep=0;
 const BOX=[[69,2],[72,1],[76,1],[75,2],[74,2],[72,1],[71,1],[69,2],[64,2],[65,1],[69,1],[72,2],[71,2],[68,4],
            [69,2],[72,1],[76,1],[79,2],[77,1],[76,1],[74,2],[72,1],[74,1],[76,2],[71,2],[69,4],[0,2]];
 const BASS=[45,41,38,40];
-function startMusic(){if(!AC||droneG)return;droneG=AC.createGain();droneG.gain.value=0;droneG.connect(master);
+function startMusic(){if(!AC||droneG)return;droneG=AC.createGain();droneG.gain.value=0;droneG.connect(musicBus);
   [55,82.4,58.3].forEach((f,i)=>{const o=AC.createOscillator();o.type=i===2?'sine':'triangle';o.frequency.value=f;const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.07+i*.03;lg.gain.value=1.5;lf.connect(lg).connect(o.frequency);o.connect(droneG);o.start();lf.start()});
   boxG=AC.createGain();boxG.gain.value=0;const dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.33;fb.gain.value=.32;wet.gain.value=.35;
-  boxG.connect(master);boxG.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(master);boxNext=AC.currentTime+.2}
+  boxG.connect(musicBus);boxG.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(musicBus);boxNext=AC.currentTime+.2}
 const mtof=n=>440*Math.pow(2,(n-69)/12);
 function boxNote(n,t,len,v){
   for(const [mul,g,dec] of [[1,1,1.4],[2,.18,.5],[4.2,.06,.18]]){const o=AC.createOscillator(),gg=AC.createGain();o.type='sine';o.frequency.value=mtof(n)*mul;
@@ -690,6 +700,7 @@ function musicTick(){if(!AC||!boxG)return;const menu=mode!=='game';const now=AC.
   droneG.gain.setTargetAtTime(menu?0:.035,now,.6);boxG.gain.setTargetAtTime(menu?.13:0,now,.4);
   if(!menu){boxNext=now+.3;return}
   const e=.34; // seconds per eighth note
+  if(AC.state!=='running')return;if(boxNext<now-.05)boxNext=now+.05; // never catch up in a burst after a pause
   while(boxNext<now+.4){const [n,l]=BOX[boxStep];if(n)boxNote(n,boxNext,l*e,.5);
     if(boxStep%7===0){const b=BASS[(boxStep/7|0)%4];const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=mtof(b);g.gain.setValueAtTime(.0001,boxNext);g.gain.exponentialRampToValueAtTime(.18,boxNext+.05);g.gain.exponentialRampToValueAtTime(.0001,boxNext+2.6);o.connect(g).connect(boxG);o.start(boxNext);o.stop(boxNext+2.7)}
     boxNext+=l*e;boxStep=(boxStep+1)%BOX.length}}
@@ -716,11 +727,13 @@ function tnDecode(k){if(tnPcm.has(k))return tnPcm.get(k);const e=TN.w[k],x=TNX;
   const parts=[];let n,len=0;while((n=x.tnefar_run(h,16))>0){parts.push(new Float32Array(x.memory.buffer,x.tnefar_pcm(h),n).slice());len+=n}x.tnefar_close(h);
   const all=new Float32Array(len);let o=0;for(const q of parts){all.set(q,o);o+=q.length}const f=Math.min(480,len);for(let i=0;i<f;i++)all[len-1-i]*=i/f;tnPcm.set(k,all);return all}
 let sayNode=null;
-function sayKm(km){if(!sndOn||!km)return;audio();tnLoad();
-  const k=tnKeyOf(km);
-  if(k&&AC){try{const pcm=tnDecode(k);const b=AC.createBuffer(1,pcm.length,16000);b.copyToChannel(pcm,0);if(sayNode)try{sayNode.stop()}catch(e){}
-      const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.6;s.buffer=b;s.connect(g).connect(master);s.start();sayNode=s;return}catch(e){}}
-  try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(km);u.lang='km-KH';const v=sy.getVoices().find(v=>/^km/i.test(v.lang));if(v)u.voice=v;u.rate=.9;sy.speak(u)}catch(e){}}
+let sayReq=0;
+function playClip(k){try{const pcm=tnDecode(k);const b=AC.createBuffer(1,pcm.length,16000);b.copyToChannel(pcm,0);if(sayNode)try{sayNode.stop()}catch(e){}
+    const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.4;s.buffer=b;s.connect(g).connect(master);s.start(AC.currentTime+.01);sayNode=s;duckMusic(b.duration);return true}catch(e){return false}}
+function sayKm(km){if(!sndOn||!km)return;audio();if(!AC)return;const my=++sayReq,t0=performance.now();
+  if(TN&&TNX){const k=tnKeyOf(km);if(k)playClip(k);return}
+  // clips still loading: say it if they arrive quickly, otherwise skip this one
+  tnLoad().then(()=>{if(my!==sayReq||performance.now()-t0>1200)return;const k=tnKeyOf(km);if(k)playClip(k)}).catch(()=>{})}
 // iPhones keep Web Audio quiet on the silent switch unless an <audio> element is playing
 function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{if(!window.__sil){const n=4000,u=new Uint8Array(44+n),dv=new DataView(u.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)u[o+i]=t.charCodeAt(i)};
@@ -1125,7 +1138,7 @@ function startGame(asHost){
   audio();if(isTouch){try{const el=document.documentElement;const go=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
     if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().then(go,()=>{});else go()}catch(e){}}if(asHost)buildMap(selMap);resetVisuals();resetMe();isHost=asHost;if(asHost){G=newWorld();G.pt=7}else{G=G||newWorld()}
   $('hud').classList.remove('out');statsSeen.clear();mode='game';$('menu').classList.remove('on');$('mp').classList.remove('on');$('mw').classList.remove('on');$('over').classList.remove('on');$('hud').classList.add('on');
-  loadMyList();pickWord();updHUD();if(myList.length)toast('Using your '+myList.length+' words');if(!isTouch)$('bl').textContent='WASD move · click to aim with mouse · 1/2 answer · E action · R reload · Q swap'}
+  loadMyList();pickWord();updHUD();if(myList.length)toast('Using your '+myList.length+' words')}
 const statsSeen=new Map();
 function noteStats(){for(const p of gamePeers()){const pr=p.presence;if(pr.md!=='game'&&pr.md!=='over')continue;const st=Array.isArray(pr.st)?pr.st:[0,0,0,0];
   statsSeen.set(p.peer,{nm:String(pr.nm||'Player').slice(0,12),k:st[0]|0,d:st[1]|0,t:st[2]|0,w:st[3]|0,sc:pr.sc|0})}}
