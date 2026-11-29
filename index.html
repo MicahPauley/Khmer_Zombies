@@ -80,6 +80,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #o0,#o1{position:absolute;bottom:calc(122px + env(safe-area-inset-bottom));width:min(170px,21vw);min-height:60px}#o1{right:calc(12px + env(safe-area-inset-right))}#o0{right:calc(22px + min(170px,21vw) + env(safe-area-inset-right))}
 #qopts button.ok{background:#1f6b2c;border-color:#7fe08f}
 #qopts button.no{background:#7a1414;border-color:#ff8a8a}
+#qopts button .ipa{display:block;font:12px/1.2 'Noto Sans','Segoe UI',system-ui,sans-serif;opacity:.85;letter-spacing:0;margin-top:1px}
 #qopts button small{display:block;font:9px 'Special Elite',monospace;opacity:.6}
 #br{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:row;align-items:flex-end;gap:8px;pointer-events:auto}
 #wpn{text-align:right;text-shadow:0 2px 2px #000}
@@ -129,6 +130,8 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
 #hud.out #spec{display:block}
 #topbtns{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;gap:6px;z-index:5}
 #topbtns button{border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);border-radius:8px;padding:6px 9px;font-size:13px}
+#bpause{display:none}
+#hud.on~#topbtns #bpause{display:inline-block}
 #hud.on~#topbtns{right:auto;left:50%;transform:translateX(-50%)}
 #missed{font-size:14px;columns:2;max-width:560px}
 @media(max-width:600px){.ov{padding-top:max(58px,env(safe-area-inset-top))}}
@@ -173,7 +176,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
 </div>
 <div id="turn"><div><div class="ph"></div><b>Turn your phone sideways</b><p>Khmer Zombies plays in landscape only.</p></div></div>
 <div id="down"><div><h2>YOU'RE DOWN</h2><p id="dtxt"></p></div></div>
-<div id="topbtns"><button id="bsnd">🔊</button><button id="bq">GFX: High</button><button id="bfs">⛶</button></div>
+<div id="topbtns"><button id="bpause" aria-label="Pause">⏸ Pause</button><button id="bsnd">🔊</button><button id="bq">GFX: High</button><button id="bfs">⛶</button></div>
 
 <div class="ov on" id="menu">
   <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+CjxyYWRpYWxHcmFkaWVudCBpZD0ic2t5IiBjeD0iNTAlIiBjeT0iMzglIiByPSI3MCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzI2MzI0YSIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMGYxNjI2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDUwNzBhIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJtb29uIiBjeD0iNDUlIiBjeT0iNDAlIiByPSI2MCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjNjZiIvPjxzdG9wIG9mZnNldD0iLjciIHN0b3AtY29sb3I9IiNmMmM3NmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkOTkyMmEiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ciIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjUwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjJiMzNkIiBzdG9wLW9wYWNpdHk9Ii41NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2YyYjMzZCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJza2luIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNGY2YTM1Ii8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiM4ZmFlNjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzZDUyMjkiLz48L2xpbmVhckdyYWRpZW50Pgo8Y2xpcFBhdGggaWQ9ImMiPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIi8+PC9jbGlwUGF0aD4KPC9kZWZzPgo8ZyBjbGlwLXBhdGg9InVybCgjYykiPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNza3kpIi8+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjIxMCIgcj0iMjAwIiBmaWxsPSJ1cmwoI2dsb3cpIi8+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjIxMCIgcj0iMTE4IiBmaWxsPSJ1cmwoI21vb24pIi8+CjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE4MCIgcj0iMTYiIGZpbGw9IiNlMGE5NGEiIG9wYWNpdHk9Ii40NSIvPjxjaXJjbGUgY3g9IjI5MiIgY3k9IjIzNiIgcj0iMjIiIGZpbGw9IiNlMGE5NGEiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjE2OCIgcj0iOSIgZmlsbD0iI2UwYTk0YSIgb3BhY2l0eT0iLjQiLz4KPGcgZmlsbD0iIzA3MDkwZCI+PHBhdGggZD0iTTIxMC4wLDM2MC4wIEwyMTAuMCwzMzguNSBMMjE0LjYsMzM4LjUgTDIxNi4zLDMyOS4zIEwyMTYuMywzMDcuOSBMMjIwLjMsMzA3LjkgTDIyMi42LDI5OC43IEwyMjIuNiwyNzcuMiBMMjI1LjksMjc3LjIgTDIyOC45LDI2OC4wIEwyMjguOSwyNDYuNSBMMjMxLjYsMjQ2LjUgTDIzNS4xLDIzNy4zIEwyMzUuMSwyMTUuOSBMMjM3LjIsMjE1LjkgTDI0MS40LDIwNi43IEwyNDEuNCwxODUuMiBMMjQyLjksMTg1LjIgTDI1Ni4wLDEzMC4wIEwyNjkuMSwxODUuMiBMMjcwLjYsMTg1LjIgTDI3MC42LDIwNi43IEwyNzQuOCwyMTUuOSBMMjc2LjksMjE1LjkgTDI3Ni45LDIzNy4zIEwyODAuNCwyNDYuNSBMMjgzLjEsMjQ2LjUgTDI4My4xLDI2OC4wIEwyODYuMSwyNzcuMiBMMjg5LjQsMjc3LjIgTDI4OS40LDI5OC43IEwyOTEuNywzMDcuOSBMMjk1LjcsMzA3LjkgTDI5NS43LDMyOS4zIEwyOTcuNCwzMzguNSBMMzAyLjAsMzM4LjUgTDMwMi4wLDM2MC4wWiIvPjxwYXRoIGQ9Ik0xMzkuMCwzNjAuMCBMMTM5LjAsMzQ2LjAgTDE0Mi4xLDM0Ni4wIEwxNDMuMiwzNDAuMCBMMTQzLjIsMzI2LjAgTDE0NS45LDMyNi4wIEwxNDcuNSwzMjAuMCBMMTQ3LjUsMzA2LjAgTDE0OS43LDMwNi4wIEwxNTEuNywzMDAuMCBMMTUxLjcsMjg2LjAgTDE1My41LDI4Ni4wIEwxNTUuOSwyODAuMCBMMTU1LjksMjY2LjAgTDE1Ny40LDI2Ni4wIEwxNjAuMiwyNjAuMCBMMTYwLjIsMjQ2LjAgTDE2MS4yLDI0Ni4wIEwxNzAuMCwyMTAuMCBMMTc4LjgsMjQ2LjAgTDE3OS44LDI0Ni4wIEwxNzkuOCwyNjAuMCBMMTgyLjYsMjY2LjAgTDE4NC4xLDI2Ni4wIEwxODQuMSwyODAuMCBMMTg2LjUsMjg2LjAgTDE4OC4zLDI4Ni4wIEwxODguMywzMDAuMCBMMTkwLjMsMzA2LjAgTDE5Mi41LDMwNi4wIEwxOTIuNSwzMjAuMCBMMTk0LjEsMzI2LjAgTDE5Ni44LDMyNi4wIEwxOTYuOCwzNDAuMCBMMTk3LjksMzQ2LjAgTDIwMS4wLDM0Ni4wIEwyMDEuMCwzNjAuMFoiLz48cGF0aCBkPSJNMzExLjAsMzYwLjAgTDMxMS4wLDM0Ni4wIEwzMTQuMSwzNDYuMCBMMzE1LjIsMzQwLjAgTDMxNS4yLDMyNi4wIEwzMTcuOSwzMjYuMCBMMzE5LjUsMzIwLjAgTDMxOS41LDMwNi4wIEwzMjEuNywzMDYuMCBMMzIzLjcsMzAwLjAgTDMyMy43LDI4Ni4wIEwzMjUuNSwyODYuMCBMMzI3LjksMjgwLjAgTDMyNy45LDI2Ni4wIEwzMjkuNCwyNjYuMCBMMzMyLjIsMjYwLjAgTDMzMi4yLDI0Ni4wIEwzMzMuMiwyNDYuMCBMMzQyLjAsMjEwLjAgTDM1MC44LDI0Ni4wIEwzNTEuOCwyNDYuMCBMMzUxLjgsMjYwLjAgTDM1NC42LDI2Ni4wIEwzNTYuMSwyNjYuMCBMMzU2LjEsMjgwLjAgTDM1OC41LDI4Ni4wIEwzNjAuMywyODYuMCBMMzYwLjMsMzAwLjAgTDM2Mi4zLDMwNi4wIEwzNjQuNSwzMDYuMCBMMzY0LjUsMzIwLjAgTDM2Ni4xLDMyNi4wIEwzNjguOCwzMjYuMCBMMzY4LjgsMzQwLjAgTDM2OS45LDM0Ni4wIEwzNzMuMCwzNDYuMCBMMzczLjAsMzYwLjBaIi8+PHBhdGggZD0iTTg2LjAsMzY1LjAgTDg2LjAsMzU2LjAgTDg4LjIsMzU2LjAgTDg5LjAsMzUyLjIgTDg5LjAsMzQzLjIgTDkwLjksMzQzLjIgTDkyLjAsMzM5LjQgTDkyLjAsMzMwLjQgTDkzLjYsMzMwLjQgTDk1LjAsMzI2LjYgTDk1LjAsMzE3LjYgTDk2LjMsMzE3LjYgTDk4LjAsMzEzLjggTDk4LjAsMzA0LjggTDk5LjAsMzA0LjggTDEwMS4wLDMwMS4wIEwxMDEuMCwyOTIuMCBMMTAxLjcsMjkyLjAgTDEwOC4wLDI2OS4wIEwxMTQuMywyOTIuMCBMMTE1LjAsMjkyLjAgTDExNS4wLDMwMS4wIEwxMTcuMCwzMDQuOCBMMTE4LjAsMzA0LjggTDExOC4wLDMxMy44IEwxMTkuNywzMTcuNiBMMTIxLjAsMzE3LjYgTDEyMS4wLDMyNi42IEwxMjIuNCwzMzAuNCBMMTI0LjAsMzMwLjQgTDEyNC4wLDMzOS40IEwxMjUuMSwzNDMuMiBMMTI3LjAsMzQzLjIgTDEyNy4wLDM1Mi4yIEwxMjcuOCwzNTYuMCBMMTMwLjAsMzU2LjAgTDEzMC4wLDM2NS4wWiIvPjxwYXRoIGQ9Ik0zODIuMCwzNjUuMCBMMzgyLjAsMzU2LjAgTDM4NC4yLDM1Ni4wIEwzODUuMCwzNTIuMiBMMzg1LjAsMzQzLjIgTDM4Ni45LDM0My4yIEwzODguMCwzMzkuNCBMMzg4LjAsMzMwLjQgTDM4OS42LDMzMC40IEwzOTEuMCwzMjYuNiBMMzkxLjAsMzE3LjYgTDM5Mi4zLDMxNy42IEwzOTQuMCwzMTMuOCBMMzk0LjAsMzA0LjggTDM5NS4wLDMwNC44IEwzOTcuMCwzMDEuMCBMMzk3LjAsMjkyLjAgTDM5Ny43LDI5Mi4wIEw0MDQuMCwyNjkuMCBMNDEwLjMsMjkyLjAgTDQxMS4wLDI5Mi4wIEw0MTEuMCwzMDEuMCBMNDEzLjAsMzA0LjggTDQxNC4wLDMwNC44IEw0MTQuMCwzMTMuOCBMNDE1LjcsMzE3LjYgTDQxNy4wLDMxNy42IEw0MTcuMCwzMjYuNiBMNDE4LjQsMzMwLjQgTDQyMC4wLDMzMC40IEw0MjAuMCwzMzkuNCBMNDIxLjEsMzQzLjIgTDQyMy4wLDM0My4yIEw0MjMuMCwzNTIuMiBMNDIzLjgsMzU2LjAgTDQyNi4wLDM1Ni4wIEw0MjYuMCwzNjUuMFoiLz48cmVjdCB4PSI0MCIgeT0iMzUyIiB3aWR0aD0iNDMyIiBoZWlnaHQ9IjMwIi8+PC9nPgo8cGF0aCBkPSJNMCwzOTIgQzkwLDM2NiAxNzAsMzgwIDI1NiwzNzIgQzM1MCwzNjQgNDMwLDM3NiA1MTIsMzg4IEw1MTIsNTEyIEwwLDUxMloiIGZpbGw9IiMxNDFhMTAiLz4KPHBhdGggZD0iTTAsNDMwIEMxMjAsNDEwIDIwMCw0MjQgMzAwLDQxOCBDNDAwLDQxMiA0NjAsNDI0IDUxMiw0MzAgTDUxMiw1MTIgTDAsNTEyWiIgZmlsbD0iIzBiMGYwOCIvPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNTYgNDcwKSByb3RhdGUoLTgpIj4KIDxwYXRoIGQ9Ik0tMzQsNDAgTC0zMCwtMTIwIFEtMjgsLTE0MCAtMTAsLTE0MiBMMTgsLTE0MiBRMzQsLTE0MCAzNCwtMTIwIEwzNiw0MFoiIGZpbGw9InVybCgjc2tpbikiLz4KIDxwYXRoIGQ9Ik0tMzAsLTYwIGwyMCw2IE04LC05MCBsMTgsLTQgTS0yMiwtMjAgbDE0LDQiIHN0cm9rZT0iIzJjM2ExYyIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KIDxyZWN0IHg9Ii00NiIgeT0iLTIxNSIgd2lkdGg9IjIwIiBoZWlnaHQ9Ijg0IiByeD0iMTAiIGZpbGw9InVybCgjc2tpbikiIHRyYW5zZm9ybT0icm90YXRlKC0xNCAtMzYgLTE0MCkiLz4KIDxyZWN0IHg9Ii0yMSIgeT0iLTIzOCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEwNCIgcng9IjEwIiBmaWxsPSJ1cmwoI3NraW4pIiB0cmFuc2Zvcm09InJvdGF0ZSgtNCAtMTEgLTE0MCkiLz4KIDxyZWN0IHg9IjQiIHk9Ii0yMzIiIHdpZHRoPSIyMCIgaGVpZ2h0PSI5OCIgcng9IjEwIiBmaWxsPSJ1cmwoI3NraW4pIiB0cmFuc2Zvcm09InJvdGF0ZSg1IDE0IC0xNDApIi8+CiA8cmVjdCB4PSIyOCIgeT0iLTIwOCIgd2lkdGg9IjE4IiBoZWlnaHQ9Ijc4IiByeD0iOSIgZmlsbD0idXJsKCNza2luKSIgdHJhbnNmb3JtPSJyb3RhdGUoMTYgMzcgLTE0MCkiLz4KIDxyZWN0IHg9IjM4IiB5PSItMTUwIiB3aWR0aD0iMTgiIGhlaWdodD0iNjIiIHJ4PSI5IiBmaWxsPSJ1cmwoI3NraW4pIiB0cmFuc2Zvcm09InJvdGF0ZSg0OCA0NyAtMTEwKSIvPgogPHBhdGggZD0iTS00MCwtMTUwIFE0LC0xNjggNDYsLTE1MCBMNDQsLTEwMCBRNCwtODQgLTM4LC0xMDBaIiBmaWxsPSIjN2E5YTUyIi8+CiA8ZyBmaWxsPSIjMWQyNDE0Ij48Y2lyY2xlIGN4PSItNDEiIGN5PSItMjA1IiByPSI1Ii8+PGNpcmNsZSBjeD0iLTExIiBjeT0iLTIzMiIgcj0iNSIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iLTIyNiIgcj0iNSIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iLTIwMiIgcj0iNC41Ii8+PC9nPgogPHBhdGggZD0iTS0zNiwtNDAgcS00LDE4IDIsMzAgTTMwLC03MCBxMywxNCAtMiwyNiIgc3Ryb2tlPSIjOGExMDEwIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L2c+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiNjNDE2MWMiIHN0cm9rZS13aWR0aD0iMTQiLz4KPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIyMzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyYjMzZCIgc3Ryb2tlLXdpZHRoPSIzIiBvcGFjaXR5PSIuOCIvPgo8L2c+Cjwvc3ZnPg==" alt="" width="84" height="84" style="display:block;border-radius:50%;box-shadow:0 0 24px rgba(196,22,28,.5)">
@@ -206,6 +209,12 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
   <p id="mwst"></p>
   <div id="mwlvbox" style="display:none"><p class="note">Copy in a Khmer Jump level:</p><div id="mwlv"></div></div>
   <div class="row"><button class="btn" id="mwsave">Save</button><button class="btn sm" id="mwclear">Clear</button><button class="btn sm" id="mwclose">Back</button></div>
+</div>
+
+<div class="ov" id="pause" style="z-index:40">
+  <h1>PAUSED</h1>
+  <p id="pnote" class="note"></p>
+  <div class="row"><button class="btn" id="bresume">Resume</button><button class="btn red" id="bquit">Quit to menu</button></div>
 </div>
 
 <div class="ov" id="over">
@@ -719,6 +728,12 @@ function tnLoad(){if(TNP)return TNP;TNP=(async()=>{
     const m=await WebAssembly.compile(raw),imp={};for(const {module,name} of WebAssembly.Module.imports(m))(imp[module]=imp[module]||{})[name]=/exit|abort|assert/.test(name)?()=>{throw new Error(name)}:()=>0;
     const x=(await WebAssembly.instantiate(m,imp)).exports;if(x._initialize)x._initialize();TNX=x;TN=d;return true})();TNP.catch(()=>{});return TNP}
 const kmNorm=t=>String(t).replace(/[\u200b\s]/g,'');
+// pronunciations (Google Khmer Lexicon via Khmer Jump), shown for words with no recording
+let IPA=null,IPAP=null;
+function ipaLoad(){if(IPAP)return IPAP;IPAP=(async()=>{const j=await fetch('km-ipa.json').then(r=>r.ok?r.json():null);if(!j)throw new Error('no ipa');
+    const txt=await new Response(new Blob([b64u8(j.b64)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();const m=new Map();
+    for(const l of txt.split('\n')){const t=l.indexOf('\t');if(t>0)m.set(l.slice(0,t),l.slice(t+1))}IPA=m;return true})();IPAP.catch(()=>{});return IPAP}
+function ipaOf(k){return IPA&&(IPA.get(k)||IPA.get(kmNorm(k)))||''}
 function tnKeyOf(k){if(!TN)return '';return TN.w[k]?k:TN.w[kmNorm(k)]?kmNorm(k):''}
 function tnPut(x,u){const p=x.malloc(u.length);if(!p)throw new Error('malloc');new Uint8Array(x.memory.buffer,p,u.length).set(u);return p}
 function tnDecode(k){if(tnPcm.has(k))return tnPcm.get(k);const e=TN.w[k],x=TNX;
@@ -740,7 +755,7 @@ function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type
       w(0,'RIFF');dv.setUint32(4,36+n,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,8000,true);dv.setUint32(28,8000,true);dv.setUint16(32,1,true);dv.setUint16(34,8,true);w(36,'data');dv.setUint32(40,n,true);u.fill(128,44);
       const a=document.createElement('audio');a.src=URL.createObjectURL(new Blob([u],{type:'audio/wav'}));a.loop=true;a.setAttribute('playsinline','');window.__sil=a}
     const pr=window.__sil.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
-addEventListener('pointerdown',()=>{unlockAudio();tnLoad()},{once:true,capture:true});
+addEventListener('pointerdown',()=>{unlockAudio();Promise.allSettled([tnLoad(),ipaLoad()]).then(()=>{if(Q&&mode==='game'&&!(Q.lock>0))renderQuiz()})},{once:true,capture:true});
 
 /* ---------------- game state ---------------- */
 const me={x:0,z:2,yaw:Math.PI,pitch:0,hearts:5,points:500,weps:[{i:0,mag:8,res:40}],cur:0,perks:{},down:0,dead:false,reload:0,hitCd:0,plankPts:0,name:'Player'};
@@ -792,7 +807,9 @@ function pickWord(){
   Q={w,opts:correct?[d,w]:[w,d],correct,lock:0};renderQuiz()}
 function renderQuiz(){
   $('qen').textContent=Q.w.en;
-  for(let i=0;i<2;i++){const b=$('o'+i);b.textContent=Q.opts[i].km;b.className='km';const s=document.createElement('small');s.textContent=isTouch?'':'['+(i+1)+']';b.appendChild(s)}
+  for(let i=0;i<2;i++){const b=$('o'+i),km=Q.opts[i].km;b.textContent=km;b.className='km';
+    const ipa=TN&&!tnKeyOf(km)?ipaOf(km):'';if(ipa){const p=document.createElement('span');p.className='ipa';p.textContent='/'+ipa+'/';b.appendChild(p)}
+    const s=document.createElement('small');s.textContent=isTouch?'':'['+(i+1)+']';b.appendChild(s)}
 }
 let holding=false,autoT=0,sprayT=0;
 const isAuto=()=>!!WEAPONS[wpn().i].auto;
@@ -1137,13 +1154,13 @@ function resetVisuals(){for(const [,v] of zVis)scene.remove(v.g);zVis.clear();DO
 function startGame(asHost){
   audio();if(isTouch){try{const el=document.documentElement;const go=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
     if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().then(go,()=>{});else go()}catch(e){}}if(asHost)buildMap(selMap);resetVisuals();resetMe();isHost=asHost;if(asHost){G=newWorld();G.pt=7}else{G=G||newWorld()}
-  $('hud').classList.remove('out');statsSeen.clear();mode='game';$('menu').classList.remove('on');$('mp').classList.remove('on');$('mw').classList.remove('on');$('over').classList.remove('on');$('hud').classList.add('on');
+  $('hud').classList.remove('out');statsSeen.clear();userPaused=false;$('pause').classList.remove('on');mode='game';$('menu').classList.remove('on');$('mp').classList.remove('on');$('mw').classList.remove('on');$('over').classList.remove('on');$('hud').classList.add('on');
   loadMyList();pickWord();updHUD();if(myList.length)toast('Using your '+myList.length+' words')}
 const statsSeen=new Map();
 function noteStats(){for(const p of gamePeers()){const pr=p.presence;if(pr.md!=='game'&&pr.md!=='over')continue;const st=Array.isArray(pr.st)?pr.st:[0,0,0,0];
   statsSeen.set(p.peer,{nm:String(pr.nm||'Player').slice(0,12),k:st[0]|0,d:st[1]|0,t:st[2]|0,w:st[3]|0,sc:pr.sc|0})}}
 const fmtT=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-function showOver(){
+function showOver(){$('pause').classList.remove('on');userPaused=false;
   if(mode!=='game')return;mode='over';$('hud').classList.remove('on');$('down').classList.remove('on');
   if(document.pointerLockElement)document.exitPointerLock();
   const r=G?G.r:0;if(r>(store.best|0)){store.best=r;saveStore()}$('best').textContent=store.best||'–';
@@ -1157,20 +1174,24 @@ function showOver(){
   const m=$('missed');m.textContent='';const ks=Object.keys(missed);$('missedw').style.display=ks.length?'':'none';
   ks.forEach(en=>{const d=document.createElement('div');d.textContent=en+' = '+missed[en];m.appendChild(d)});
   $('over').classList.add('on')}
+function pauseGame(){if(mode!=='game')return;userPaused=true;release();actHeld=false;stickId=null;stickV.x=stickV.y=0;$('stick').style.display='none';
+  if(document.pointerLockElement)document.exitPointerLock();$('pnote').textContent=net?'Your squad keeps playing while this screen is open.':'';$('pause').classList.add('on')}
+function resumeGame(){userPaused=false;$('pause').classList.remove('on');last=performance.now()}
+function quitGame(){userPaused=false;$('pause').classList.remove('on');release();if(net)leaveNet();toMenu();G=newWorld();resetVisuals()}
 function toMenu(){mode='menu';$('over').classList.remove('on');$('menu').classList.add('on');$('hud').classList.remove('on');if(net&&net.presence)net.presence({md:'menu',H:null,q:[]}).catch(()=>{})}
 
 /* kills credited to me */
 function checkKills(){if(!G)return;for(const k of G.k){if(!Array.isArray(k))continue;const key=k[0]+':'+k[1];if(appliedKills.has(key))continue;appliedKills.add(key);if(k[1]===myPeer){me.points+=100;killsN++;updHUD()}}}
 
 /* ---------------- main loop ---------------- */
-let last=performance.now(),orbit=0,boardT=0;
+let last=performance.now(),orbit=0,boardT=0,userPaused=false;
 function loop(now){
   requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
   bulbs.forEach(b=>{b.ph+=dt;const f=Math.sin(b.ph*13)*Math.sin(b.ph*3.1)>.93?.25:1;b.L.intensity=b.base*f*(open[b.room]||mode!=='game'?1:.15)});
   for(const b of blood){if(b.life>0){b.life-=dt;b.v.y-=9.8*dt;b.m.position.addScaledVector(b.v,dt);if(b.m.position.y<.02){b.m.position.y=.02;b.v.set(0,0,0)}if(b.life<=0)b.m.visible=false}}
   if(mode==='game'){
     if(net){if(!isHost){const hp=gamePeers().find(p=>p.presence.host&&p.presence.H);if(hp)unpackWorld(hp.presence.H);else if(G&&G.r>0)becomeHostCheck()}else processPeerEvents()}
-    const upright=isTouch&&innerHeight>innerWidth;const paused=upright&&!net;
+    const upright=isTouch&&innerHeight>innerWidth;const paused=(upright||userPaused)&&!net;
     if(isHost&&G&&!paused)hostTick(dt);
     if(G){syncWorld(dt,now);checkKills();roundBanner()}
     if(!paused)localTick(dt,now);syncOthers(dt);
@@ -1218,6 +1239,8 @@ canvas.addEventListener('pointermove',e=>{if(mode!=='game')return;
 const endP=e=>{if(e.pointerId===stickId){stickId=null;stickV.x=stickV.y=0;stickEl.style.display='none';stickEl.firstChild.style.transform=''}delete touches[e.pointerId]};
 canvas.addEventListener('pointerup',endP);canvas.addEventListener('pointercancel',endP);
 $('bsnd').onclick=()=>{audio();setSnd(!sndOn)};
+$('bpause').onclick=()=>pauseGame();$('bresume').onclick=()=>resumeGame();$('bquit').onclick=()=>quitGame();
+addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){if(mode==='game'){userPaused?resumeGame():pauseGame()}}});
 $('bq').onclick=()=>{hiQ=!hiQ;try{localStorage.setItem('kzQ',hiQ?'1':'0')}catch(e){}applyQ()};
 $('bfs').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}};
 $('bsolo').onclick=()=>{leaveNet();startGame(true)};
@@ -1327,7 +1350,7 @@ const aimLbl=()=>{$('baim').textContent='Aim help: '+(aimHelp?'On':'Off')};aimLb
 $('baim').onclick=()=>{aimHelp=!aimHelp;try{localStorage.setItem('kzAim',aimHelp?'1':'0')}catch(e){}aimLbl()};
 /* go */
 buildMap(selMap);showGun(0);applyQ();G=newWorld();updHUD();requestAnimationFrame(loop);
-window.__kz={get PLATS(){return PLATS},groundY,press,release,sayKm,get TN(){return TN},tnLoad,setMap:i=>{buildMap(i);G=newWorld();return window.__mapInfo},get MB(){return MB},get ROOMS(){return ROOMS},get WINDOWS(){return WINDOWS},get DOORS(){return DOORS},snd:()=>{audio();sfxRip(3,-8);sfxGroan(-4,-10);sfxKnock(0,-8);return !!AC},dbg:()=>({my:myPeer,peers:peersList().map(p=>[p.peer,p.sameTab,p.presence.rv,p.presence.md,p.presence.p])}),hurt,me,get G(){return G},answer,get target(){return target},get Q(){return Q},WINDOWS,DOORS,startGame,keys,get mode(){return mode}};
+window.__kz={renderQuiz,get PLATS(){return PLATS},groundY,press,release,sayKm,get TN(){return TN},tnLoad,setMap:i=>{buildMap(i);G=newWorld();return window.__mapInfo},get MB(){return MB},get ROOMS(){return ROOMS},get WINDOWS(){return WINDOWS},get DOORS(){return DOORS},snd:()=>{audio();sfxRip(3,-8);sfxGroan(-4,-10);sfxKnock(0,-8);return !!AC},dbg:()=>({my:myPeer,peers:peersList().map(p=>[p.peer,p.sameTab,p.presence.rv,p.presence.md,p.presence.p])}),hurt,me,get G(){return G},answer,get target(){return target},get Q(){return Q},WINDOWS,DOORS,startGame,keys,get mode(){return mode}};
 }
 </script>
 </body>
