@@ -25,19 +25,19 @@ html,body{margin:0;height:100%;background:#05070a;color:var(--ink);overflow:hidd
 button{font:inherit;color:inherit;cursor:pointer}
 #hud{position:fixed;inset:0;pointer-events:none;display:none}
 #hud.on{display:block}
-#tl{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top))}
+#tl{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(78px + env(safe-area-inset-top))}
 #hearts{font-size:22px;letter-spacing:2px;color:var(--red);text-shadow:0 2px 4px #000}
 #hearts i{font-style:normal;color:#3a2a2a}
 #round{font:44px/1 'Black Ops One',sans-serif;color:var(--red);text-shadow:0 0 12px #600,0 3px 0 #000;margin-top:2px}
 #perks{display:flex;gap:4px;margin-top:6px}
 #perks b{width:22px;height:22px;border-radius:50%;border:2px solid #000;box-shadow:0 0 8px currentColor}
-#tr{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));text-align:right}
+#tr{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(78px + env(safe-area-inset-top));text-align:right}
 #pts{font:30px/1 'Black Ops One',sans-serif;color:var(--amber);text-shadow:0 2px 0 #000,0 0 10px #a60}
 #board{font-size:13px;margin-top:6px;line-height:1.5;text-shadow:0 1px 2px #000}
 #board div span{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 #msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);font:28px/1.1 'Black Ops One',sans-serif;color:var(--red);text-shadow:0 0 14px #700,0 2px 0 #000;text-align:center;opacity:0;transition:opacity .4s;white-space:nowrap}
 #msg.on{opacity:1}
-#toast{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:17px;background:rgba(0,0,0,.6);padding:6px 14px;border-radius:6px;opacity:0;transition:opacity .3s;text-align:center;max-width:80vw}
+#toast{position:absolute;left:50%;top:26%;transform:translateX(-50%);font-size:17px;background:rgba(0,0,0,.6);padding:6px 14px;border-radius:6px;opacity:0;transition:opacity .3s;text-align:center;max-width:80vw}
 #toast.on{opacity:1}
 #xh{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid rgba(255,255,255,.55);border-radius:50%}
 #xh.lock{border-color:var(--red);box-shadow:0 0 10px var(--red)}
@@ -60,15 +60,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes rbin{0%{transform:scale(1.5);opacity:0}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){#rb .rn,#rb .rn::after,#rb>div{animation:none}}
 #quiz{position:absolute;inset:0;pointer-events:none;text-align:center}
-#qen{position:absolute;left:50%;top:calc(50% - 66px);transform:translateX(-50%);font:17px/1.1 'Black Ops One',sans-serif;text-shadow:0 2px 0 #000,0 0 10px #000;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
-#qhp{position:absolute;left:50%;top:calc(50% - 42px);transform:translateX(-50%);height:4px;width:90px;background:rgba(0,0,0,.6);border-radius:3px;overflow:hidden}
-#qinfo{position:absolute;left:50%;top:calc(50% + 32px);transform:translateX(-50%);font-size:11px;opacity:.85;text-shadow:0 1px 2px #000;white-space:nowrap}
+#qen{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);font:22px/1.1 'Black Ops One',sans-serif;text-shadow:0 2px 0 #000,0 0 10px #000;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis;background:rgba(0,0,0,.45);padding:6px 16px;border-radius:10px}
+#qhp{position:absolute;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);height:4px;width:110px;background:rgba(0,0,0,.6);border-radius:3px;overflow:hidden}
+#qinfo{position:absolute;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:11px;opacity:.85;text-shadow:0 1px 2px #000;white-space:nowrap}
 #qhp b{display:block;height:100%;background:var(--red);width:100%;transition:width .15s}
-#qopts{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);width:min(300px,62vw);align-items:center}
-#qopts .gap{grid-column:2}
-#qopts button{pointer-events:auto;touch-action:none;min-height:44px;border-radius:10px;border:2px solid rgba(217,201,165,.8);background:rgba(34,24,15,.62);backdrop-filter:blur(2px);font-family:var(--km);font-size:18px;line-height:1.2;padding:4px 6px;box-shadow:0 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.15);letter-spacing:0}
+#qopts{position:absolute;inset:0;pointer-events:none}
+#qopts .gap{display:none}
+#qopts button{pointer-events:auto;touch-action:none;min-height:44px;border-radius:10px;border:2px solid rgba(217,201,165,.8);background:rgba(34,24,15,.62);backdrop-filter:blur(2px);font-family:var(--km);font-size:22px;line-height:1.2;padding:4px 8px;box-shadow:0 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.15);letter-spacing:0}
 #qopts button:disabled{opacity:.45}
-#o0{grid-column:1}#o1{grid-column:3}
+#o0,#o1{position:absolute;top:calc(10px + env(safe-area-inset-top));width:min(250px,28vw);min-height:58px}#o0{left:calc(12px + env(safe-area-inset-left))}#o1{right:calc(12px + env(safe-area-inset-right))}
 #qopts button.ok{background:#1f6b2c;border-color:#7fe08f}
 #qopts button.no{background:#7a1414;border-color:#ff8a8a}
 #qopts button small{display:block;font:9px 'Special Elite',monospace;opacity:.6}
@@ -130,7 +130,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
 #mwlv button{margin:0 6px 6px 0}
 #mwst{font-size:14px;max-width:560px}
 .on-mw{color:#7dff8a}
-@media (max-height:430px){#round{font-size:34px}#qopts button{min-height:42px;font-size:17px}#qen{top:calc(50% - 60px)}#qhp{top:calc(50% - 38px)}#qinfo{top:calc(50% + 30px)}#act{width:84px;height:84px}#qen{font-size:19px}}
+@media (max-height:430px){#round{font-size:34px}#qopts button{font-size:20px}#o0,#o1{min-height:52px}#tl,#tr{top:calc(70px + env(safe-area-inset-top))}#qen{font-size:19px}#act{width:84px;height:84px}#qen{font-size:19px}}
 @media (prefers-reduced-motion:reduce){#msg,#toast,#hurt{transition:none}}
 </style>
 </head>
