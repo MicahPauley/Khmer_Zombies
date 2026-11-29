@@ -184,7 +184,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
 
 <div class="ov" id="mw">
   <h1>MY WORDS</h1>
-  <p>Type the words you want to learn, one per line, like <b class="km">water = ទឹក</b>. If you leave out the English or the Khmer, it's filled in from the game's word list when it knows the word. Your gun only shoots with these words, going through all of them and then starting again.</p>
+  <p>Type at least 20 words you want to learn, one per line, like <b class="km">water = ទឹក</b>. If you leave out the English or the Khmer, it's filled in from the game's word list when it knows the word. Your gun only shoots with these words, going through all of them and then starting again.</p>
   <label class="tg"><input type="checkbox" id="mwon"> Use my words in my games</label>
   <textarea id="mwtext" class="km" placeholder="water = ទឹក&#10;house = ផ្ទះ&#10;rice&#10;ឆ្កែ" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
   <p id="mwst"></p>
@@ -607,8 +607,9 @@ function parseMy(text){const out=[],bad=[],seen=new Set();
   return {list:out,bad}}
 let myList=[],myQueue=[];
 let _wcT=null,_wcN=0;
-function myWordCount(){if(!MY.on)return 0;if(_wcT!==MY.text){_wcT=MY.text;_wcN=parseMy(MY.text).list.length}return _wcN}
-function loadMyList(){myList=MY.on?parseMy(MY.text).list:[];myQueue=[]}
+const MIN_WORDS=20;
+function myWordCount(){if(!MY.on)return 0;if(_wcT!==MY.text){_wcT=MY.text;_wcN=parseMy(MY.text).list.length}return _wcN>=MIN_WORDS?_wcN:0}
+function loadMyList(){const l=MY.on?parseMy(MY.text).list:[];myList=l.length>=MIN_WORDS?l:[];myQueue=[]}
 function nextMy(){if(!myQueue.length){myQueue=myList.slice();for(let i=myQueue.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[myQueue[i],myQueue[j]]=[myQueue[j],myQueue[i]]}
     if(Q&&myQueue.length>1&&myQueue[0].en===Q.w.en)myQueue.push(myQueue.shift())}return myQueue.shift()}
 function pickWord(){
@@ -1082,8 +1083,9 @@ $('nm').addEventListener('change',()=>{try{localStorage.setItem('kzName',$('nm')
 if(/^#sq-[a-z]{4}$/i.test(location.hash))$('code').value=location.hash.slice(4).toUpperCase();
 getTransport();
 function mwStatus(){const p=parseMy($('mwtext').value);const st=$('mwst');
-  st.textContent=p.list.length+' word'+(p.list.length===1?'':'s')+' ready.'+(p.bad.length?' Couldn\'t use '+p.bad.length+' line'+(p.bad.length>1?'s':'')+' (needs both English and Khmer, or a word the game knows): '+p.bad.slice(0,5).join(' · ')+(p.bad.length>5?' …':''):'');return p}
-function mwLabel(){const n=parseMy(MY.text).list.length;const l=$('mwlabel');l.textContent=MY.on&&n?'On: '+n+' of your words':n?'Off: '+n+' words saved':'';l.classList.toggle('on-mw',MY.on&&n>0)}
+  const n=p.list.length,ok=n>=MIN_WORDS,was=!$('mwon').disabled;$('mwon').disabled=!ok;if(!ok)$('mwon').checked=false;else if(!was&&mwEdited)$('mwon').checked=true;
+  st.textContent=n+' word'+(n===1?'':'s')+(ok?' ready.':' so far. You need at least '+MIN_WORDS+' — add '+(MIN_WORDS-n)+' more to use your list.')+(p.bad.length?' Couldn\'t use '+p.bad.length+' line'+(p.bad.length>1?'s':'')+' (needs both English and Khmer, or a word the game knows): '+p.bad.slice(0,5).join(' · ')+(p.bad.length>5?' …':''):'');return p}
+function mwLabel(){const n=parseMy(MY.text).list.length,ok=n>=MIN_WORDS;const l=$('mwlabel');l.textContent=!n?'':!ok?n+'/'+MIN_WORDS+' words — add '+(MIN_WORDS-n)+' more':MY.on?'On: '+n+' of your words':'Off: '+n+' words saved';l.classList.toggle('on-mw',MY.on&&ok)}
 function mwSave(){MY.text=$('mwtext').value;MY.on=$('mwon').checked;try{localStorage.setItem('kzMyWords',JSON.stringify(MY))}catch(e){}mwLabel();cloudHook()}
 $('bmw').onclick=()=>{$('mwtext').value=MY.text;$('mwon').checked=MY.on;mwStatus();
   let lv=[];try{lv=JSON.parse(localStorage.getItem('khmerLevels')||'[]')}catch(e){}if(!Array.isArray(lv))lv=[];
@@ -1091,7 +1093,8 @@ $('bmw').onclick=()=>{$('mwtext').value=MY.text;$('mwon').checked=MY.on;mwStatus
     b.onclick=()=>{const t=$('mwtext');t.value=(t.value.trim()?t.value.trim()+'\n':'')+l.text.trim();$('mwon').checked=true;mwStatus()};box.appendChild(b)});
   $('mwlvbox').style.display=box.childNodes.length?'':'none';
   $('menu').classList.remove('on');$('mw').classList.add('on')};
-$('mwtext').addEventListener('input',()=>{if(!MY.text&&!MY.on&&$('mwtext').value.trim())$('mwon').checked=true;mwStatus()});
+let mwEdited=false;
+$('mwtext').addEventListener('input',()=>{mwEdited=true;if(!MY.text&&!MY.on&&$('mwtext').value.trim())$('mwon').checked=true;mwStatus()});
 $('mwsave').onclick=()=>{mwSave();$('mw').classList.remove('on');$('menu').classList.add('on')};
 $('mwclose').onclick=()=>{$('mw').classList.remove('on');$('menu').classList.add('on')};
 $('mwclear').onclick=()=>{$('mwtext').value='';$('mwon').checked=false;mwStatus()};
