@@ -44,6 +44,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #xh.head{border-color:#ffd23a;box-shadow:0 0 12px #ffd23a;transform:scale(.8)}
 #hs{position:absolute;left:50%;top:calc(50% - 22px);transform:translate(-50%,-50%);font:18px 'Black Ops One',sans-serif;color:#ffd23a;text-shadow:0 2px 0 #000;opacity:0;pointer-events:none;white-space:nowrap}
 #hs.on{animation:hs .7s ease-out}
+#pinfo{position:absolute;right:calc(124px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));max-width:min(300px,40vw);background:rgba(10,8,6,.85);border:2px solid var(--amber);border-radius:10px;padding:8px 12px;display:none;text-align:left;box-shadow:0 0 18px rgba(0,0,0,.6)}
+#pinfo.on{display:block}
+#pinfo b{display:block;font:16px 'Black Ops One',sans-serif}
+#pinfo span{display:block;font-size:14px;line-height:1.35;margin-top:3px}
+#pinfo small{display:block;font-size:12px;opacity:.75;margin-top:4px}
 @keyframes hs{0%{opacity:1;transform:translate(-50%,-50%) scale(1.4)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}
 #rb{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;background:radial-gradient(ellipse at center,rgba(40,0,0,.55),rgba(0,0,0,0) 65%)}
 #rb.on{display:grid}
@@ -62,7 +67,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #quiz{position:absolute;inset:0;pointer-events:none;text-align:center}
 #qen{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);font:22px/1.1 'Black Ops One',sans-serif;text-shadow:0 2px 0 #000,0 0 10px #000;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis;background:rgba(0,0,0,.45);padding:6px 16px;border-radius:10px}
 #qhp{position:absolute;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);height:4px;width:110px;background:rgba(0,0,0,.6);border-radius:3px;overflow:hidden}
-#qinfo{position:absolute;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:11px;opacity:.85;text-shadow:0 1px 2px #000;white-space:nowrap}
+#qinfo{display:none;position:absolute;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:11px;opacity:.85;text-shadow:0 1px 2px #000;white-space:nowrap}
 #qhp b{display:block;height:100%;background:var(--red);width:100%;transition:width .15s}
 #qopts{position:absolute;inset:0;pointer-events:none}
 #qopts .gap{display:none}
@@ -142,7 +147,8 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
   <div id="tr"><div id="pts">500</div><div id="board"></div></div>
   <div id="xh"></div>
   <div id="rb"><div><div class="rl">ROUND</div><div class="rn" id="rbn">1</div><div class="rc" id="rbc"></div><div class="rk km" id="rbk"></div></div></div>
-  <div id="hs">HEADSHOT ×2</div>
+  <div id="hs">HEADSHOT!</div>
+  <div id="pinfo"><b id="pin"></b><span id="pid"></span><small id="pic"></small></div>
   <div id="spec"></div>
   <div id="rot">↻ Turn your phone sideways for the best view</div>
   <div id="msg"></div><div id="toast"></div>
@@ -239,10 +245,10 @@ const WEAPONS=[
  {n:'Thunder Cannon',k:'cannon',col:0xffd23a,R:50,mag:12,res:144,cost:8000,glow:1},
 ];
 const PERKS=[
- {id:'heart',n:'Heart Cola',d:'Double hearts (10)',col:0xd8262b,cost:2500},
- {id:'power',n:'Power Punch',d:'Weapons stay one-word kills 3 rounds longer',col:0xf2b33d,cost:3000},
- {id:'swift',n:'Swift Soda',d:'Move faster',col:0x2fb7ff,cost:2000},
- {id:'ammo',n:'Ammo Tonic',d:'Max ammo now + 50% more ammo',col:0x38d16a,cost:2000},
+ {id:'heart',n:'Heart Cola',d:'Doubles your hearts: 10 instead of 5 each round.',col:0xd8262b,cost:2500},
+ {id:'power',n:'Power Punch',d:'Your guns hit harder and stay strong for longer.',col:0xf2b33d,cost:3000},
+ {id:'swift',n:'Swift Soda',d:'You run faster, so it\'s easier to get away.',col:0x2fb7ff,cost:2000},
+ {id:'ammo',n:'Ammo Tonic',d:'Fills all your ammo now and lets you carry more.',col:0x38d16a,cost:2000},
 ];
 
 /* ---------------- renderer / scene ---------------- */
@@ -308,33 +314,34 @@ M.wall.map.repeat.set(1,1);
 const H=3.2,T=0.4;
 // rooms: [name,x1,z1,x2,z2] (room 0 = start). doors: [roomA,roomB,cost] (cost 0 = open archway). sp = window spacing (m)
 const MAPS=[
- {n:'Nacht Bunker',size:'Medium',th:'bunker',sp:6,rooms:[['Start Room',-10,-8,10,8],['Storage',10,-8,22,8],['Help Room',10,-20,22,-8],['Barracks',-22,-8,-10,8]],
-  doors:[[0,1,750],[1,2,1000],[0,3,1250]]},
- {n:'Tiny Hut',size:'Small',th:'wood',sp:5.6,rooms:[['Hut',-7,-6,7,6],['Back Room',7,-6,15,6],['Shed',-14,-4,-7,4],['Cellar',-4,6,4,12]],doors:[[0,1,750],[0,2,1000],[0,3,1250]]},
- {n:'Forest Cabins',size:'Small',th:'wood',sp:4.4,rooms:[['Cabin A',-6,-6,6,6],['East Path',6,-1.5,14,1.5],['Cabin B',14,-6,26,6],['South Path',-1.5,6,1.5,14],['Cabin C',-6,14,6,26],
-   ['West Path',-14,-1.5,-6,1.5],['Cabin D',-26,-6,-14,6],['North Path',-1.5,-14,1.5,-6],['Cabin E',-6,-26,6,-14]],
-  doors:[[0,1,750],[1,2,0],[0,3,1000],[3,4,0],[0,5,1000],[5,6,0],[0,7,1250],[7,8,0]]},
- {n:'Long Halls',size:'Medium',th:'bunker',sp:5,rooms:[['Junction',-6,-6,6,6],['North Hall',-1.5,-26,1.5,-6],['East Hall',6,-1.5,30,1.5],['West Hall',-30,-1.5,-6,1.5],
-   ['North Vault',-9,-38,9,-26],['East Depot',30,-9,44,9],['West Armory',-44,-9,-30,9]],
-  doors:[[0,1,750],[0,2,750],[0,3,1000],[1,4,1500],[2,5,1250],[3,6,1500]]},
- {n:'Village School',size:'Medium',th:'school',sp:3.2,rooms:[['Classroom',-6,2,6,12],['Corridor',-24,-2,24,2],['Class A',-24,-12,-12,-2],['Class B',-12,-12,0,-2],['Class C',0,-12,12,-2],
-   ['Class D',12,-12,24,-2],['Library',-24,2,-6,12],['Hall',6,2,24,12]],
-  doors:[[0,1,0],[1,3,750],[1,4,750],[1,2,1000],[1,5,1000],[1,6,1250],[1,7,1250]]},
+ {n:'Nacht Bunker',size:'Medium',th:'bunker',sp:6,rooms:[['Start Room',-10,-8,10,8],['Storage',10,-8,22,8],['Help Room',10,-20,22,-8],['Barracks',-22,-8,-10,8],['Courtyard',-10,8,10,22,'yard']],
+  doors:[[0,1,750],[1,2,1000],[0,3,1250],[0,4,1500]]},
+ {n:'Tiny Hut',size:'Small',th:'wood',sp:5,rooms:[['Hut',-7,-6,7,6],['Back Room',7,-6,15,6],['Shed',-14,-4,-7,4],['Cellar',15,-3,21,3],['Garden',-14,-18,2,-6,'yard']],
+  doors:[[0,1,750],[0,2,1000],[1,3,1250],[0,4,1000]]},
+ {n:'Forest Cabins',size:'Medium',th:'wood',sp:4.4,rooms:[['Cabin A',-6,-6,6,6],['East Path',6,-1.5,14,1.5],['Cabin B',14,-6,26,6],['South Path',-1.5,6,1.5,14],['Cabin C',-6,14,6,26],
+   ['West Path',-14,-1.5,-6,1.5],['Cabin D',-26,-6,-14,6],['Clearing',-16,-34,16,-6,'yard'],['Cabin E',-6,-46,6,-34]],
+  doors:[[0,1,750],[1,2,0],[0,3,1000],[3,4,0],[0,5,1000],[5,6,0],[0,7,1250],[7,8,1500]]},
+ {n:'Long Halls',size:'Medium',th:'bunker',sp:5,rooms:[['Junction',-6,-6,6,6],['North Hall',-1.5,-24,1.5,-6],['The Bend',-1.5,-30,14,-24],['Vault',14,-40,30,-20],
+   ['Narrow Hall',6,-1,34,1],['Depot',34,-10,48,10],['West Hall',-30,-2.5,-6,2.5],['Drill Yard',-56,-20,-30,20,'yard']],
+  doors:[[0,1,750],[1,2,0],[2,3,1500],[0,4,750],[4,5,1250],[0,6,1000],[6,7,1500]]},
+ {n:'Village School',size:'Medium',th:'school',sp:3.6,rooms:[['Classroom',-6,2,6,12],['Corridor',-24,-2,24,2],['Class A',-24,-12,-12,-2],['Class B',-12,-12,0,-2],['Class C',0,-12,12,-2],
+   ['Class D',12,-12,24,-2],['Library',-24,2,-6,12],['Hall',6,2,24,12],['Playground',-24,12,24,34,'yard']],
+  doors:[[0,1,0],[1,3,750],[1,4,750],[1,2,1000],[1,5,1000],[1,6,1250],[1,7,1250],[0,8,1500]]},
  {n:'Hospital',size:'Large',th:'hospital',sp:4,rooms:[['Lobby',-8,-6,8,6],['East Hall',8,-1.5,28,1.5],['Ward 1',8,-13,18,-1.5],['Ward 2',18,-13,28,-1.5],['Ward 3',8,1.5,18,13],
-   ['Ward 4',18,1.5,28,13],['West Hall',-28,-1.5,-8,1.5],['Surgery',-28,-14,-8,-1.5],['Morgue',-28,1.5,-8,14]],
-  doors:[[0,1,750],[1,2,1000],[1,4,1000],[1,3,1250],[1,5,1250],[0,6,1000],[6,7,1500],[6,8,1500]]},
+   ['Ward 4',18,1.5,28,13],['West Hall',-28,-1.5,-8,1.5],['Surgery',-28,-14,-8,-1.5],['Morgue',-28,1.5,-8,14],['Parking Lot',28,-20,50,20,'yard']],
+  doors:[[0,1,750],[1,2,1000],[1,4,1000],[1,3,1250],[1,5,1250],[0,6,1000],[6,7,1500],[6,8,1500],[1,9,1500]]},
  {n:'Angkor Temple',size:'Large',th:'stone',sp:4.5,rooms:[['Sanctum',-8,-8,8,8],['North Gallery',-2,-22,2,-8],['South Gallery',-2,8,2,22],['East Gallery',8,-2,22,2],['West Gallery',-22,-2,-8,2],
-   ['North Tower',-7,-32,7,-22],['South Tower',-7,22,7,32],['East Tower',22,-7,32,7],['West Tower',-32,-7,-22,7]],
-  doors:[[0,3,750],[0,4,750],[0,1,1000],[0,2,1000],[3,7,1250],[4,8,1250],[1,5,1500],[2,6,1500]]},
+   ['North Tower',-7,-32,7,-22],['South Tower',-7,22,7,32],['East Tower',22,-7,32,7],['West Tower',-32,-7,-22,7],['East Courtyard',32,-22,58,22,'yard']],
+  doors:[[0,3,750],[0,4,750],[0,1,1000],[0,2,1000],[3,7,1250],[4,8,1250],[1,5,1500],[2,6,1500],[7,9,1500]]},
  {n:'Warehouse',size:'Large',th:'metal',sp:5,rooms:[['Office',-6,-22,6,-14],['Warehouse Floor',-22,-14,22,14],['Loading Bay',22,-6,34,6],['Cold Storage',-34,-6,-22,6],
-   ['Back Hall',-1.5,14,1.5,26],['Garage',-10,26,10,36]],
-  doors:[[0,1,750],[1,2,1250],[1,3,1250],[1,4,1500],[4,5,0]]},
+   ['Back Hall',-1.5,14,1.5,26],['Garage',-10,26,10,36],['Container Yard',34,-24,64,24,'yard']],
+  doors:[[0,1,750],[1,2,1250],[1,3,1250],[1,4,1500],[4,5,0],[2,6,1500]]},
  {n:'Factory',size:'Huge',th:'metal',sp:6,rooms:[['Control Room',-6,-28,6,-20],['Factory Floor',-26,-20,26,20],['Boiler Room',26,-8,38,8],['Storage',-38,-8,-26,8],
-   ['Catwalk Hall',-1.5,20,1.5,32],['Shipping',-12,32,12,42]],
-  doors:[[0,1,1000],[1,2,1500],[1,3,1250],[1,4,1500],[4,5,0]]},
- {n:'Fortress',size:'Huge',th:'dark',sp:5,rooms:[['Keep',-8,-8,8,8],['South Gate',-8,8,8,20],['East Wing',8,-8,30,20],['West Wing',-30,-8,-8,20],['Great Hall',-20,-30,20,-8],
-   ['NE Tower',20,-30,32,-8],['NW Tower',-32,-30,-20,-8]],
-  doors:[[0,1,750],[0,4,1000],[1,2,1250],[1,3,1250],[4,2,1500],[4,3,1500],[4,5,2000],[4,6,2000]]},
+   ['Catwalk Hall',-1.5,20,1.5,32],['Shipping',-12,32,12,42],['Rail Yard',-26,-50,26,-28,'yard']],
+  doors:[[0,1,1000],[1,2,1500],[1,3,1250],[1,4,1500],[4,5,0],[0,6,1250]]},
+ {n:'Fortress',size:'Huge',th:'dark',sp:5,rooms:[['Courtyard',-30,20,30,44,'yard'],['South Gate',-8,8,8,20],['Keep',-8,-8,8,8],['East Wing',8,-8,30,20],['West Wing',-30,-8,-8,20],
+   ['Great Hall',-20,-30,20,-8],['NE Tower',20,-30,32,-8],['NW Tower',-32,-30,-20,-8]],
+  doors:[[0,1,750],[1,2,1000],[1,3,1250],[1,4,1250],[2,5,1500],[5,3,1500],[5,4,1500],[5,6,2000],[5,7,2000]]},
 ];
 const THEMES={
  bunker:{wall:0xffffff,floor:'wood',fc:0xffffff,fog:0x0a1018,sky:0x070b12,lamp:0xffb866},
@@ -352,6 +359,10 @@ const solids=[],ROOMS=[],DOORS=[],WINDOWS=[],BUYS=[],PERKSPOTS=[],bulbs=[];
 let open=[],curMap=-1,MB={x1:-20,z1:-20,x2:20,z2:20},SPAWN={x:0,z:0},reach=[true],reachKey='';
 let selMap=0;try{selMap=clamp(parseInt(localStorage.getItem('kzMap')||'0',10)||0,0,MAPS.length-1)}catch(e){}
 let geoB=new Map();
+let mrand=Math.random;const mr=(a,b)=>a+mrand()*(b-a);
+function seeded(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const M_yard=new THREE.MeshStandardMaterial({map:(()=>{const t=texGround.clone();t.repeat.set(1,1);t.needsUpdate=true;return t})(),roughness:1,color:0xf0e6d0});
+const YH=2.3; // yard fence height
 function bucket(mat,g){if(!geoB.has(mat))geoB.set(mat,[]);geoB.get(mat).push(g)}
 function mergeGeos(gs){let nv=0,ni=0;for(const g of gs){nv+=g.attributes.position.count;ni+=g.index.count}
   const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),idx=new Uint32Array(ni);let vo=0,io=0;
@@ -364,16 +375,16 @@ function addBox(x1,z1,x2,z2,y1,y2,mat,solid,merge=true){
   let m=null;if(merge){g.translate((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);bucket(mat,g)}else{m=new THREE.Mesh(g,mat);m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);m.castShadow=m.receiveShadow=true;mapGroup.add(m)}
   if(solid)solids.push(Object.assign({x1,z1,x2,z2},solid===true?{}:solid));return m}
 // wall along axis: ax 'x' -> runs in x at z=f; ax 'z' -> runs in z at x=f
-function wall(ax,f,a1,a2,ops=[]){
+function wall(ax,f,a1,a2,ops=[],hh=H){
   ops=ops.slice().sort((p,q)=>p.c-q.c);let cur=a1;
-  const seg=(s,e,y1,y2,solid)=>{if(e-s<0.01)return;ax==='x'?addBox(s,f-T/2,e,f+T/2,y1,y2,M.wall,solid):addBox(f-T/2,s,f+T/2,e,y1,y2,M.wall,solid)};
-  for(const o of ops){const s=o.c-o.w/2,e=o.c+o.w/2;seg(cur,s,0,H,true);
-    if(o.t==='win'){seg(s,e,0,1.0,false);seg(s,e,2.2,H,false);const id=WINDOWS.length;
+  const seg=(s,e,y1,y2,solid)=>{if(e-s<0.01||y2-y1<0.01)return;ax==='x'?addBox(s,f-T/2,e,f+T/2,y1,y2,M.wall,solid):addBox(f-T/2,s,f+T/2,e,y1,y2,M.wall,solid)};
+  for(const o of ops){const s=o.c-o.w/2,e=o.c+o.w/2;seg(cur,s,0,hh,true);
+    if(o.t==='win'){seg(s,e,0,1.0,false);seg(s,e,2.2,hh,false);const id=WINDOWS.length;
       const box=ax==='x'?{x1:s,z1:f-T/2,x2:e,z2:f+T/2}:{x1:f-T/2,z1:s,x2:f+T/2,z2:e};solids.push(Object.assign(box,{win:id}));
       const cx=ax==='x'?o.c:f,cz=ax==='x'?f:o.c;WINDOWS.push({id,room:o.room,x:cx,z:cz,nx:ax==='z'?o.n:0,nz:ax==='x'?o.n:0,w:o.w,ax,planks:5,meshes:[]});}
-    else seg(s,e,2.4,H,false);
+    else seg(s,e,2.4,hh,false);
     cur=e}
-  seg(cur,a2,0,H,true)}
+  seg(cur,a2,0,hh,true)}
 function insideAny(x,z,m){return ROOMS.some(r=>x>r.x1-m&&x<r.x2+m&&z>r.z1-m&&z<r.z2+m)}
 function segHitsRoom(ax,az,bx,bz){for(let k=0;k<=10;k++){const t=k/10;if(insideAny(ax+(bx-ax)*t,az+(bz-az)*t,.3))return true}return false}
 function clearMap(){mapGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isSprite&&o.material.map)o.material.map.dispose()});mapGroup.clear();for(const a of [solids,ROOMS,DOORS,WINDOWS,BUYS,PERKSPOTS,bulbs])a.length=0}
@@ -385,17 +396,17 @@ function makePerk(p){const g=new THREE.Group();
 const barrelG=new THREE.CylinderGeometry(.35,.35,1,12),barrelM=new THREE.MeshStandardMaterial({color:0x3d4a2a,metalness:.4,roughness:.6});
 const trunkG=new THREE.CylinderGeometry(.18,.3,6,6),crownG=new THREE.ConeGeometry(2.2,5,7);
 function buildMap(id){
-  id=clamp(id|0,0,MAPS.length-1);if(id===curMap)return;clearMap();curMap=id;reachKey='';
+  id=clamp(id|0,0,MAPS.length-1);if(id===curMap)return;clearMap();curMap=id;reachKey='';mrand=seeded(id*7919+101);
   const mp=MAPS[id],th=THEMES[mp.th];
   M.wall.color.setHex(th.wall);M.floor.map=th.floor==='tile'?texTile:th.floor==='stone'?texStone:texWood;M.floor.color.setHex(th.fc);M.floor.needsUpdate=true;
   scene.fog.color.setHex(th.fog);scene.background.setHex(th.sky);
-  mp.rooms.forEach(([n,x1,z1,x2,z2])=>ROOMS.push({n,x1,z1,x2,z2}));
+  mp.rooms.forEach(([n,x1,z1,x2,z2,k])=>ROOMS.push({n,x1,z1,x2,z2,yard:k==='yard'}));const hOf=i=>ROOMS[i].yard?YH:H;
   open=ROOMS.map((_,i)=>i===0);
   MB={x1:Math.min(...ROOMS.map(r=>r.x1)),z1:Math.min(...ROOMS.map(r=>r.z1)),x2:Math.max(...ROOMS.map(r=>r.x2)),z2:Math.max(...ROOMS.map(r=>r.z2))};
   const r0=ROOMS[0];SPAWN={x:(r0.x1+r0.x2)/2,z:(r0.z1+r0.z2)/2};
   const dspec=mp.doors.map(([a,b,cost])=>({a:[a,b],cost,k:undefined}));
   const E=[];ROOMS.forEach((r,i)=>{E.push({i,ax:'x',f:r.z1,a1:r.x1,a2:r.x2,n:1},{i,ax:'x',f:r.z2,a1:r.x1,a2:r.x2,n:-1},{i,ax:'z',f:r.x1,a1:r.z1,a2:r.z2,n:1},{i,ax:'z',f:r.x2,a1:r.z1,a2:r.z2,n:-1})});
-  const lines=[];
+  const lines=[],ext=[];
   for(const e of E){
     const shared=[];
     for(const o of E){if(o.i===e.i||o.ax!==e.ax||Math.abs(o.f-e.f)>.01||o.n!==-e.n)continue;const a=Math.max(e.a1,o.a1),b=Math.min(e.a2,o.a2);if(b-a>.01)shared.push({s:a,t:b,j:o.i})}
@@ -405,36 +416,52 @@ function buildMap(id){
         if(d.k===undefined){d.k=DOORS.length;DOORS.push({a:d.a.slice(),x:e.ax==='x'?c:e.f,z:e.ax==='x'?e.f:c,ax:e.ax,w,cost:d.cost,open:d.cost===0})}
         ops.push({c,w,t:'door',door:d.k})}
       lines.push({ax:e.ax,f:e.f,a1:sh.s,a2:sh.t,n:e.n,room:e.i,ops});
-      if(e.i<sh.j)wall(e.ax,e.f,sh.s,sh.t,ops)}
+      if(e.i<sh.j)wall(e.ax,e.f,sh.s,sh.t,ops,Math.max(hOf(e.i),hOf(sh.j)))}
     let segs=[[e.a1,e.a2]];
     for(const sh of shared)segs=segs.flatMap(([a,b])=>{if(sh.t<=a||sh.s>=b)return [[a,b]];const r=[];if(sh.s>a)r.push([a,sh.s]);if(sh.t<b)r.push([sh.t,b]);return r});
-    for(const [a,b] of segs){if(b-a<.05)continue;const ops=[],m=1.7,us=b-a-2*m;
-      if(us>=0){const cnt=Math.floor(us/mp.sp)+1;for(let k=0;k<cnt;k++)ops.push({c:cnt===1?(a+b)/2:a+m+us*k/(cnt-1),w:2,t:'win',room:e.i,n:e.n})}
-      wall(e.ax,e.f,a-T/2,b+T/2,ops);lines.push({ax:e.ax,f:e.f,a1:a,a2:b,n:e.n,room:e.i,ops})}}
+    for(const [a,b] of segs){if(b-a<.05)continue;const ops=[];
+      // uneven windows: varied gaps and widths, with some long blank stretches
+      let p=a+1.6+mrand()*mp.sp*.7;
+      while(p<b-1.6){if(mrand()<.12){p+=mr(4,8);continue}const w=mrand()<.22?2.6:mrand()<.3?1.6:2;
+        if(p-w/2<a+1.2||p+w/2>b-1.2)break;ops.push({c:p,w,t:'win',room:e.i,n:e.n});p+=w/2+mr(mp.sp*.25,mp.sp*1.15)+1.3}
+      ext.push({ax:e.ax,f:e.f,a1:a,a2:b,n:e.n,room:e.i,ops})}}
+  // free gaps on outside walls where one more window fits
+  const gapsIn=x=>{const os=x.ops.slice().sort((p,q)=>p.c-q.c);const g=[];let c=x.a1;for(const o of os){g.push([c,o.c-o.w/2]);c=o.c+o.w/2}g.push([c,x.a2]);return g.map(([a,b])=>({x,a,b,len:b-a}))};
+  const addWin=(x,a,b,room)=>{const w=b-a>=4.4?2:1.6;x.ops.push({c:(a+b)/2,w,t:'win',room,n:x.n})};
+  ROOMS.forEach((r,i)=>{const mine=ext.filter(x=>x.room===i);if(!mine.length||mine.some(x=>x.ops.length))return;
+    const gs=mine.flatMap(gapsIn).filter(g=>g.len>=2.8).sort((p,q)=>q.len-p.len);if(gs.length)addWin(gs[0].x,gs[0].a,gs[0].b,i)});
+  // the start area (start room plus rooms joined by open archways) needs at least 3 windows
+  const startSet=new Set([0]);let grow=true;while(grow){grow=false;for(const d of dspec){if(d.cost!==0)continue;const [a,b]=d.a;if(startSet.has(a)!==startSet.has(b)){startSet.add(a);startSet.add(b);grow=true}}}
+  for(let tries=0;tries<6;tries++){const have=ext.filter(x=>startSet.has(x.room)).reduce((n,x)=>n+x.ops.length,0);if(have>=3)break;
+    const gs=ext.filter(x=>startSet.has(x.room)).flatMap(gapsIn).map(g=>({...g,a:g.a+.3,b:g.b-.3,len:g.len-.6})).filter(g=>g.len>=2.6).sort((p,q)=>q.len-p.len);if(!gs.length)break;
+    const g=gs[0];if(g.len>=6){addWin(g.x,g.a,g.a+g.len/2,g.x.room)}else addWin(g.x,g.a,g.b,g.x.room)}
+  for(const x of ext){wall(x.ax,x.f,x.a1-T/2,x.a2+T/2,x.ops,hOf(x.room));lines.push(x)}
   // window planks + outside/inside points
   for(const w of WINDOWS){w.ix=w.x+w.nx*0.9;w.iz=w.z+w.nz*0.9;w.ox=w.x-w.nx*0.9;w.oz=w.z-w.nz*0.9;
     for(let i=0;i<5;i++){const len=w.w+0.3;const g=new THREE.BoxGeometry(w.ax==='x'?len:0.06,0.18,w.ax==='x'?0.06:len);const m=new THREE.Mesh(g,M.plank);
-      m.position.set(w.x-w.nx*0.24,1.18+i*0.22,w.z-w.nz*0.24);m.rotation[w.ax==='x'?'z':'x']=rnd(-.15,.15);m.castShadow=true;mapGroup.add(m);w.meshes.push(m)}}
+      m.position.set(w.x-w.nx*0.24,1.18+i*0.22,w.z-w.nz*0.24);m.rotation[w.ax==='x'?'z':'x']=mr(-.15,.15);m.castShadow=true;m.updateMatrix();m.matrixAutoUpdate=false;mapGroup.add(m);w.meshes.push(m)}}
   // doors (barricades for bought doors; archways stay open)
   DOORS.forEach((d,i)=>{if(d.cost===0)return;const g=new THREE.Group();
-    for(let k=0;k<6;k++){const p=new THREE.Mesh(new THREE.BoxGeometry(d.ax==='z'?.08:d.w+.3,.22,d.ax==='z'?d.w+.3:.08),M.plank);p.position.y=.3+k*.36;p.rotation[d.ax==='z'?'x':'z']=rnd(-.25,.25);p.castShadow=true;g.add(p)}
+    for(let k=0;k<6;k++){const p=new THREE.Mesh(new THREE.BoxGeometry(d.ax==='z'?.08:d.w+.3,.22,d.ax==='z'?d.w+.3:.08),M.plank);p.position.y=.3+k*.36;p.rotation[d.ax==='z'?'x':'z']=mr(-.25,.25);p.castShadow=true;g.add(p)}
     const back=new THREE.Mesh(new THREE.BoxGeometry(d.ax==='z'?.1:d.w,2.4,d.ax==='z'?d.w:.1),M.crate);back.position.y=1.2;g.add(back);
     g.position.set(d.x,0,d.z);mapGroup.add(g);d.g=g;
     const sp=textSprite(['OPEN',d.cost+' pts'],{sw:1.6});sp.position.set(d.x,2.1,d.z);mapGroup.add(sp);d.sp=sp;
     solids.push(d.ax==='z'?{x1:d.x-T/2,z1:d.z-d.w/2,x2:d.x+T/2,z2:d.z+d.w/2,door:i}:{x1:d.x-d.w/2,z1:d.z-T/2,x2:d.x+d.w/2,z2:d.z+T/2,door:i})});
   // floors, ceilings, beams
   ROOMS.forEach(r=>{const fw=r.x2-r.x1,fd=r.z2-r.z1,cx=(r.x1+r.x2)/2,cz=(r.z1+r.z2)/2;
-    const fg=new THREE.PlaneGeometry(fw,fd);const uv=fg.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*fw/4,uv.getY(k)*fd/4);fg.rotateX(-Math.PI/2);fg.translate(cx,.01,cz);bucket(M.floor,fg);
+    const fg=new THREE.PlaneGeometry(fw,fd);const uv=fg.attributes.uv;const tr=r.yard?7:4;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*fw/tr,uv.getY(k)*fd/tr);fg.rotateX(-Math.PI/2);fg.translate(cx,.01,cz);bucket(r.yard?M_yard:M.floor,fg);
+    if(r.yard)return;
     const cg=new THREE.PlaneGeometry(fw,fd);cg.rotateX(Math.PI/2);cg.translate(cx,H,cz);bucket(M.ceil,cg);
     addBox(r.x1-.2,r.z1-.2,r.x2+.2,r.z2+.2,H,H+.3,M.wall,false);
     if(fw>=fd){for(let x=r.x1+2;x<r.x2-1;x+=3)addBox(x-.12,r.z1,x+.12,r.z2,H-.3,H,M.beam,false)}else{for(let z=r.z1+2;z<r.z2-1;z+=3)addBox(r.x1,z-.12,r.x2,z+.12,H-.3,H,M.beam,false)}});
   // lights: start room always, then biggest rooms, 8 at most
-  const byArea=ROOMS.map((r,i)=>({i,a:(r.x2-r.x1)*(r.z2-r.z1)})).sort((p,q)=>(q.i===0)-(p.i===0)||q.a-p.a);let budget=8;
+  const byArea=ROOMS.map((r,i)=>({i,a:(r.x2-r.x1)*(r.z2-r.z1)})).sort((p,q)=>(q.i===0)-(p.i===0)||q.a-p.a);let budget=9;
   for(const {i,a} of byArea){if(budget<=0)break;const r=ROOMS[i],fw=r.x2-r.x1,fd=r.z2-r.z1;const n=Math.min(budget,a>500?2:1);
     for(let k=0;k<n;k++){const bx=n===1?(r.x1+r.x2)/2:fw>=fd?r.x1+fw*(k?.72:.28):(r.x1+r.x2)/2,bz=n===1?(r.z1+r.z2)/2:fw>=fd?(r.z1+r.z2)/2:r.z1+fd*(k?.72:.28);
-      const dist=Math.max(14,Math.hypot(fw,fd)*(n===1?.75:.5));const L=new THREE.PointLight(th.lamp,a>300?16:12,dist,1.5);L.position.set(bx,H-.6,bz);mapGroup.add(L);
+      const dist=Math.max(14,Math.hypot(fw,fd)*(n===1?.75:.5));const yd=r.yard,ly=yd?4.6:H-.6;const L=new THREE.PointLight(th.lamp,yd?26:a>300?16:12,yd?dist*1.25:dist,1.4);L.position.set(bx,ly,bz);mapGroup.add(L);
+      if(yd){addBox(bx-.09,bz-.09,bx+.09,bz+.09,0,ly,M.dark,{low:1});addBox(bx-.35,bz-.09,bx+.35,bz+.09,ly+.05,ly+.15,M.dark,false)}
       const bm=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),M.bulb);bm.position.copy(L.position);mapGroup.add(bm);
-      bulbs.push({L,base:L.intensity,ph:Math.random()*9,room:i})}budget-=n}
+      bulbs.push({L,base:L.intensity,ph:mrand()*9,room:i})}budget-=n}
   // wall guns and perk machines: cheapest near the start, dearer deeper in
   const depth=ROOMS.map(()=>1e9);depth[0]=0;let chg=true;while(chg){chg=false;for(const d of DOORS){const [a,b]=d.a;for(const [p,q] of [[a,b],[b,a]])if(depth[p]+d.cost+.1<depth[q]){depth[q]=depth[p]+d.cost+.1;chg=true}}}
   const order=ROOMS.map((_,i)=>i).sort((p,q)=>depth[p]-depth[q]);
@@ -456,19 +483,22 @@ function buildMap(id){
   for(const it of left){let done=false;for(const ri of order){const sl=pick(ri);if(sl){place(it,sl);done=true;break}}}
   // props: crates and barrels in some corners, pillars in big rooms
   const nearOpen=(x,z,dd)=>WINDOWS.some(w=>Math.hypot(w.x-x,w.z-z)<dd)||DOORS.some(d=>Math.hypot(d.x-x,d.z-z)<dd)||used.some(u=>Math.hypot(u.x-x,u.z-z)<dd);
-  ROOMS.forEach((r,i)=>{for(const [cx,cz] of [[r.x1+.8,r.z1+.8],[r.x2-.8,r.z1+.8],[r.x1+.8,r.z2-.8],[r.x2-.8,r.z2-.8]]){if(Math.min(r.x2-r.x1,r.z2-r.z1)<5||Math.random()<.45||nearOpen(cx,cz,2.3))continue;
-      if(Math.random()<.5){const s=rnd(.8,1.1);const m=addBox(cx-s/2,cz-s/2,cx+s/2,cz+s/2,0,s,M.crate,{low:1},false);m.rotation.y=rnd(-.3,.3)}
+  ROOMS.forEach((r,i)=>{for(const [cx,cz] of [[r.x1+.8,r.z1+.8],[r.x2-.8,r.z1+.8],[r.x1+.8,r.z2-.8],[r.x2-.8,r.z2-.8]]){if(Math.min(r.x2-r.x1,r.z2-r.z1)<5||mrand()<.45||nearOpen(cx,cz,2.3))continue;
+      if(mrand()<.5){const s=mr(.8,1.1);const m=addBox(cx-s/2,cz-s/2,cx+s/2,cz+s/2,0,s,M.crate,{low:1},false);m.rotation.y=mr(-.3,.3)}
       else{const b=new THREE.Mesh(barrelG,barrelM);b.position.set(cx,.5,cz);b.castShadow=true;mapGroup.add(b);solids.push({x1:cx-.35,z1:cz-.35,x2:cx+.35,z2:cz+.35,low:1})}}
-    const fw=r.x2-r.x1,fd=r.z2-r.z1;if(Math.min(fw,fd)>=14){const ccx=(r.x1+r.x2)/2,ccz=(r.z1+r.z2)/2;
+    const fw=r.x2-r.x1,fd=r.z2-r.z1;
+    if(r.yard){const n=Math.round(fw*fd/90);for(let k=0;k<n;k++){const x=mr(r.x1+3,r.x2-3),z=mr(r.z1+3,r.z2-3);if(nearOpen(x,z,3.5)||Math.hypot(x-SPAWN.x,z-SPAWN.z)<4)continue;
+        const big=mrand()<.35,sx=big?mr(2,3.2):mr(.9,1.3),sz=big?mr(1.2,2.4):sx,h=big?mr(1.3,2.4):sx;addBox(x-sx/2,z-sz/2,x+sx/2,z+sz/2,0,h,M.crate,{low:h<1.6?1:0})}}
+    else if(Math.min(fw,fd)>=14){const ccx=(r.x1+r.x2)/2,ccz=(r.z1+r.z2)/2;
       for(let x=r.x1+6;x<=r.x2-5.5;x+=8)for(let z=r.z1+6;z<=r.z2-5.5;z+=8){if(i===0&&Math.hypot(x-ccx,z-ccz)<3)continue;addBox(x-.4,z-.4,x+.4,z+.4,0,H,M.wall,true)}}});
-  flushB();
+  flushB();mrand=Math.random;
   // outside: ground and trees
-  const cx=(MB.x1+MB.x2)/2,cz=(MB.z1+MB.z2)/2,ext=Math.max(MB.x2-MB.x1,MB.z2-MB.z1)/2;
-  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(ext*2+160,ext*2+160),M.ground);gnd.rotation.x=-Math.PI/2;gnd.position.set(cx,0,cz);gnd.receiveShadow=true;M.ground.map.repeat.set((ext*2+160)/7,(ext*2+160)/7);mapGroup.add(gnd);
-  for(let i=0;i<Math.round(50+ext*1.5);i++){let x,z,tries=0;do{x=cx+rnd(-ext-45,ext+45);z=cz+rnd(-ext-45,ext+45);tries++}while(tries<40&&(insideAny(x,z,12)||(x>MB.x1-9&&x<MB.x2+9&&z>MB.z1-9&&z<MB.z2+9&&Math.random()<.85)));
+  const cx=(MB.x1+MB.x2)/2,cz=(MB.z1+MB.z2)/2,ex2=Math.max(MB.x2-MB.x1,MB.z2-MB.z1)/2;
+  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(ex2*2+160,ex2*2+160),M.ground);gnd.rotation.x=-Math.PI/2;gnd.position.set(cx,0,cz);gnd.receiveShadow=true;M.ground.map.repeat.set((ex2*2+160)/7,(ex2*2+160)/7);mapGroup.add(gnd);
+  for(let i=0;i<Math.round(50+ex2*1.5);i++){let x,z,tries=0;do{x=cx+mr(-ex2-45,ex2+45);z=cz+mr(-ex2-45,ex2+45);tries++}while(tries<40&&(insideAny(x,z,12)||(x>MB.x1-9&&x<MB.x2+9&&z>MB.z1-9&&z<MB.z2+9&&mrand()<.85)));
     if(insideAny(x,z,10))continue;const t=new THREE.Mesh(trunkG,M.bark);t.position.set(x,3,z);t.castShadow=true;mapGroup.add(t);
-    const c=new THREE.Mesh(crownG,M.leaf);c.position.set(x,6.5+rnd(-1,1),z);c.scale.setScalar(rnd(.7,1.3));c.castShadow=true;mapGroup.add(c)}
-  moon.target.position.set(cx,0,cz);moon.position.set(cx-30,40,cz-20);const sc=Math.max(40,ext+20);Object.assign(moon.shadow.camera,{left:-sc,right:sc,top:sc,bottom:-sc});moon.shadow.camera.updateProjectionMatrix();
+    const c=new THREE.Mesh(crownG,M.leaf);c.position.set(x,6.5+mr(-1,1),z);c.scale.setScalar(mr(.7,1.3));c.castShadow=true;mapGroup.add(c)}
+  moon.target.position.set(cx,0,cz);moon.position.set(cx-30,40,cz-20);const sc=Math.max(40,ex2+20);Object.assign(moon.shadow.camera,{left:-sc,right:sc,top:sc,bottom:-sc});moon.shadow.camera.updateProjectionMatrix();
   // remember the last map built, for checks
   window.__mapInfo={n:mp.n,rooms:ROOMS.length,doors:DOORS.length,windows:WINDOWS.length,buys:BUYS.length,perks:PERKSPOTS.length,doorsWanted:mp.doors.length}}
 // moon
@@ -600,6 +630,12 @@ function sfxRip(x,z){if(!AC)return;const {vol,pan}=spatial(x,z);if(vol<.03)retur
   for(let i=0;i<5;i++){const tt=t+.25+i*rnd(.02,.06),s=AC.createBufferSource();s.buffer=nbuf();const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=rnd(1500,3200);f.Q.value=1.2;const g=AC.createGain();env(g,tt,.002,(i?.35:.8)*vol,rnd(.04,.12));s.connect(f).connect(g).connect(out);s.start(tt,rnd(0,.8));s.stop(tt+.2)}
   // thud as the plank drops
   const th=AC.createOscillator(),tg=AC.createGain();th.frequency.setValueAtTime(110,t+.4);th.frequency.exponentialRampToValueAtTime(45,t+.6);env(tg,t+.4,.005,.5*vol,.2);th.connect(tg).connect(out);th.start(t+.4);th.stop(t+.7)}
+let stepsNow=0;
+function sfxStep(x,z,d){if(!AC||stepsNow>=4)return;const {pan}=spatial(x,z);const dx=x-me.x,dz=z-me.z;
+  const behind=(dx*-Math.sin(me.yaw)+dz*-Math.cos(me.yaw))<0;const vol=Math.pow(clamp(1-d/10,0,1),1.4)*(behind?1:.7);if(vol<.03)return;stepsNow++;setTimeout(()=>stepsNow--,120);
+  const t=AC.currentTime,out=outNode(pan),s=AC.createBufferSource();s.buffer=nbuf();const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=behind?320:500;const g=AC.createGain();env(g,t,.004,.55*vol,.09);
+  s.connect(f).connect(g).connect(out);s.start(t,rnd(0,.8));s.stop(t+.15);
+  const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(rnd(70,95),t);o.frequency.exponentialRampToValueAtTime(40,t+.08);env(og,t,.003,.35*vol,.08);o.connect(og).connect(out);o.start(t);o.stop(t+.12)}
 function sfxKnock(x,z){if(!AC)return;const {vol,pan}=spatial(x,z);if(vol<.03)return;const out=outNode(pan);
   for(const [at,f] of [[0,190],[.07,150]]){const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;env(g,t,.003,.2*vol,.08);o.connect(g).connect(out);o.start(t);o.stop(t+.12)}}
 /* music: low drone in game, a small music-box tune on the menu */
@@ -729,9 +765,9 @@ function processPeerEvents(){
 
 /* ---------------- host simulation ---------------- */
 function zombieCount(r,np){return Math.round((10+(r-1)*4+(r>5?Math.pow(r-5,1.5):0))*(1+.5*(np-1)))}
-function zSpeed(r){return Math.min(3.1+r*.08,4.4)} // full speed; players: 5 (6 with Swift Soda)
+function zSpeed(r){return 1.6} // one steady speed every round; players: 5 (6 with Swift Soda)
 // share of zombies at full speed: none at round 1, half by round 15, all by round 30; the rest move at half speed
-function fastShare(r){return r<=15?clamp((r-1)/14,0,1)*.5:clamp(.5+(r-15)/30,.5,1)}
+function fastShare(r){return 0}
 // spawn gap: long and uneven early, shorter later
 function spawnGap(r){const k=clamp((r-1)/20,0,1);return rnd(2.2-1.3*k,4.2-2.4*k)}
 function maxAlive(r){return Math.min(24,5+r*1.5|0)}
@@ -758,7 +794,7 @@ function hostTick(dt){
   if(G.spawnLeft>0){G.spawnT-=dt;if(G.spawnT<=0){if(alive.length<maxAlive(G.r)){G.spawnT=spawnGap(G.r);G.spawnLeft--;spawnZombie()}else G.spawnT=.5}}
   const full=zSpeed(G.r);
   for(const z of G.z){
-    const sp=z.f===undefined?full:z.f?full:full*.5;
+    const sp=full;
     if(z.st==='dead'){z.dt+=dt;if(z.dt>2.2)z.st='gone';continue}if(z.st==='gone')continue;
     const W=WINDOWS[z.win];
     if(z.st==='rise'){z.t-=dt;if(z.t<=0)z.st='walk';continue}
@@ -780,7 +816,7 @@ function hostTick(dt){
   // game over: everybody down or dead
   const ps=allPlayers();if(ps.length&&ps.every(p=>!p.ok))G.go=1}
 function spawnZombie(){
-  const ws=activeWindows();const tp=nearestPlayer(SPAWN.x,SPAWN.z)||SPAWN;
+  let ws=activeWindows();if(!ws.length)ws=WINDOWS.slice();if(!ws.length)return;const tp=nearestPlayer(SPAWN.x,SPAWN.z)||SPAWN;
   // weight windows toward the nearest player, with randomness
   ws.sort((a,b)=>Math.hypot(a.x-tp.x,a.z-tp.z)-Math.hypot(b.x-tp.x,b.z-tp.z));
   const W=ws[Math.min(ws.length-1,Math.floor(Math.pow(Math.random(),1.6)*ws.length))];
@@ -876,6 +912,8 @@ function interact(dt){
     for(const p of gamePeers()){const pr=p.presence;if(!pr.dn||!Array.isArray(pr.p))continue;const d=Math.hypot(pr.p[0]-me.x,pr.p[1]-me.z);add(d-.5,{t:'rev',peer:p.peer,label:'Revive<br>(hold)',ok:true})}
   }
   curAct=best;const a=$('act');
+  const pi=$('pinfo');if(best&&best.t==='perk'){const P=PERKS[best.s.pi];if(pi.dataset.p!==P.id){pi.dataset.p=P.id;$('pin').textContent=P.n;$('pin').style.color='#'+P.col.toString(16).padStart(6,'0');$('pid').textContent=P.d}
+    $('pic').textContent=me.perks[P.id]?'You have this perk.':P.cost+' points'+(me.points<P.cost?' — not enough yet':'');pi.classList.add('on')}else{pi.classList.remove('on');pi.dataset.p=''}
   if(best){a.classList.add('on');if(a.dataset.l!==best.label){a.innerHTML=best.label;a.dataset.l=best.label}a.classList.toggle('poor',!best.ok)}else a.classList.remove('on');
   const held=actHeld||keys.KeyE||keys.KeyF;a.classList.toggle('held',!!(held&&best));
   // hold actions
@@ -889,7 +927,7 @@ function doAction(b){
   if(b.t==='door'){if(!b.ok){toast('Not enough points');return}me.points-=b.cost;sendEv('dr',b.k,0);sfxBuy()}
   else if(b.t==='buy'){if(!b.ok){toast('Not enough points');return}me.points-=b.cost;const W=WEAPONS[b.b.wi];
     if(b.have){b.have.mag=Math.round(W.mag*capMul());b.have.res=Math.round(W.res*capMul());toast(W.n+' ammo refilled')}
-    else{const nw={i:b.b.wi,mag:Math.round(W.mag*capMul()),res:Math.round(W.res*capMul())};if(me.weps.length<2){me.weps.push(nw);me.cur=1}else me.weps[me.cur]=nw;showGun(nw.i);me.reload=0;toast(W.n+': one-word kills through round '+(W.R+(me.perks.power?3:0)))}
+    else{const nw={i:b.b.wi,mag:Math.round(W.mag*capMul()),res:Math.round(W.res*capMul())};if(me.weps.length<2){me.weps.push(nw);me.cur=1}else me.weps[me.cur]=nw;showGun(nw.i);me.reload=0;toast('Got the '+W.n+'!')}
     sfxBuy()}
   else if(b.t==='perk'){const P=PERKS[b.s.pi];if(me.perks[P.id])return;if(!b.ok){toast('Not enough points');return}me.points-=P.cost;me.perks[P.id]=1;sfxBuy();toast(P.n+': '+P.d);
     if(P.id==='heart')me.hearts=Math.min(10,me.hearts+5);if(P.id==='ammo')maxAmmo()}
@@ -917,6 +955,7 @@ function syncWorld(dt,now){
     if(v.st==='rise'){g.position.y=Math.min(0,g.position.y+dt*1.9)}else if(v.st!=='dead')g.position.y=0;
     if(v.st==='dead'){v.deadT+=dt;g.rotation.x=-Math.min(1,v.deadT*2.5)*1.45;g.position.y=v.deadT>1.2?-(v.deadT-1.2)*.8:0;continue}
     const moving=v.st==='walk'||v.st==='in'||v.st==='climb';u.ph+=dt*(moving?(v.f?7.5:4):3);
+    if(moving&&v.st!=='climb'){const sv=Math.sin(u.ph),dd=Math.hypot(g.position.x-me.x,g.position.z-me.z);if(v.ls!==undefined&&Math.sign(sv)!==Math.sign(v.ls)&&dd<10)sfxStep(g.position.x,g.position.z,dd);v.ls=sv}
     u.lL.rotation.x=moving?Math.sin(u.ph)*.6:0;u.lR.rotation.x=moving?-Math.sin(u.ph)*.6:0;
     const reach=-1.35;
     if(v.st==='tear'||v.st==='atk'){u.aL.rotation.x=reach+Math.sin(u.ph*2.2)*.7;u.aR.rotation.x=reach-Math.sin(u.ph*2.2)*.7}
@@ -935,7 +974,6 @@ function roundBanner(){const show=G.ph==='pre'&&!G.go;$('rb').classList.toggle('
 function onRoundStart(first){
   sfxRound();me.plankPts=0;
   me.hearts=maxHearts();
-  if(G.r%5===1&&G.r>1)toast('Weapons need more words now — check the info under the word');
   updHUD()}
 
 /* other players */
