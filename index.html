@@ -159,6 +159,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
   <div class="row"><label>Name <input id="nm" maxlength="12" value="Player"></label></div>
   <div class="row"><button class="btn sm" id="bmw">✎ My words</button><button class="btn sm" id="baim"></button><span id="mwlabel" class="note"></span></div>
   <div class="row"><button class="btn" id="bsolo">Play solo</button><button class="btn red" id="bhost">Host a squad</button></div>
+  <div class="row" id="acct" style="display:none"><button class="btn sm" id="bsign">Sign in with Google</button><span id="acctst" class="note"></span></div>
   <div class="row"><input id="code" maxlength="4" placeholder="CODE" autocomplete="off"><button class="btn sm" id="bjoin">Join squad</button><span id="netst" class="note"></span></div>
   <div id="lobby"><div>Squad code <span id="lcode"></span></div><div id="lplayers" class="note"></div><div class="row"><button class="btn" id="bstart">Start game</button><button class="btn sm" id="bleave">Leave</button></div><div id="lwait" class="note"></div></div>
   <details id="how"><summary>How to play</summary><ul>
@@ -204,7 +205,8 @@ const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const isTouch=matchMedia('(pointer:coarse)').matches;
 let store={best:0,words:{}};
 try{const s=JSON.parse(localStorage.getItem('kzStore')||'null');if(s&&typeof s==='object')store=Object.assign(store,s)}catch(e){}
-const saveStore=()=>{try{localStorage.setItem('kzStore',JSON.stringify(store))}catch(e){}};
+let cloudHook=()=>{};
+const saveStore=()=>{try{localStorage.setItem('kzStore',JSON.stringify(store))}catch(e){}cloudHook()};
 $('best').textContent=store.best||'–';
 
 /* ---------------- weapons ---------------- */
@@ -538,8 +540,30 @@ function sfxRip(x,z){if(!AC)return;const {vol,pan}=spatial(x,z);if(vol<.03)retur
   const th=AC.createOscillator(),tg=AC.createGain();th.frequency.setValueAtTime(110,t+.4);th.frequency.exponentialRampToValueAtTime(45,t+.6);env(tg,t+.4,.005,.5*vol,.2);th.connect(tg).connect(out);th.start(t+.4);th.stop(t+.7)}
 function sfxKnock(x,z){if(!AC)return;const {vol,pan}=spatial(x,z);if(vol<.03)return;const out=outNode(pan);
   for(const [at,f] of [[0,190],[.07,150]]){const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;env(g,t,.003,.2*vol,.08);o.connect(g).connect(out);o.start(t);o.stop(t+.12)}}
-function startMusic(){if(!AC||musicNode)return;const g=AC.createGain();g.gain.value=.035;g.connect(master);musicNode=g;
-  [55,82.4,58.3].forEach((f,i)=>{const o=AC.createOscillator();o.type=i===2?'sine':'triangle';o.frequency.value=f;const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.07+i*.03;lg.gain.value=1.5;lf.connect(lg).connect(o.frequency);o.connect(g);o.start();lf.start()})}
+/* music: low drone in game, a small music-box tune on the menu */
+let droneG=null,boxG=null,boxNext=0,boxStep=0;
+// original minor-key music-box melody: [midi note, length in eighths]
+const BOX=[[69,2],[72,1],[76,1],[75,2],[74,2],[72,1],[71,1],[69,2],[64,2],[65,1],[69,1],[72,2],[71,2],[68,4],
+           [69,2],[72,1],[76,1],[79,2],[77,1],[76,1],[74,2],[72,1],[74,1],[76,2],[71,2],[69,4],[0,2]];
+const BASS=[45,41,38,40];
+function startMusic(){if(!AC||droneG)return;droneG=AC.createGain();droneG.gain.value=0;droneG.connect(master);
+  [55,82.4,58.3].forEach((f,i)=>{const o=AC.createOscillator();o.type=i===2?'sine':'triangle';o.frequency.value=f;const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.07+i*.03;lg.gain.value=1.5;lf.connect(lg).connect(o.frequency);o.connect(droneG);o.start();lf.start()});
+  boxG=AC.createGain();boxG.gain.value=0;const dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.33;fb.gain.value=.32;wet.gain.value=.35;
+  boxG.connect(master);boxG.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(master);boxNext=AC.currentTime+.2}
+const mtof=n=>440*Math.pow(2,(n-69)/12);
+function boxNote(n,t,len,v){
+  for(const [mul,g,dec] of [[1,1,1.4],[2,.18,.5],[4.2,.06,.18]]){const o=AC.createOscillator(),gg=AC.createGain();o.type='sine';o.frequency.value=mtof(n)*mul;
+    gg.gain.setValueAtTime(0.0001,t);gg.gain.exponentialRampToValueAtTime(v*g,t+.004);gg.gain.exponentialRampToValueAtTime(0.0001,t+dec*Math.max(.6,len));o.connect(gg).connect(boxG);o.start(t);o.stop(t+dec*Math.max(.6,len)+.05)}}
+function musicTick(){if(!AC||!boxG)return;const menu=mode!=='game';const now=AC.currentTime;
+  droneG.gain.setTargetAtTime(menu?0:.035,now,.6);boxG.gain.setTargetAtTime(menu?.13:0,now,.4);
+  if(!menu){boxNext=now+.3;return}
+  const e=.34; // seconds per eighth note
+  while(boxNext<now+.4){const [n,l]=BOX[boxStep];if(n)boxNote(n,boxNext,l*e,.5);
+    if(boxStep%7===0){const b=BASS[(boxStep/7|0)%4];const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=mtof(b);g.gain.setValueAtTime(.0001,boxNext);g.gain.exponentialRampToValueAtTime(.18,boxNext+.05);g.gain.exponentialRampToValueAtTime(.0001,boxNext+2.6);o.connect(g).connect(boxG);o.start(boxNext);o.stop(boxNext+2.7)}
+    boxNext+=l*e;boxStep=(boxStep+1)%BOX.length}}
+setInterval(musicTick,120);
+// start audio on the first tap anywhere (browsers need a tap before sound)
+addEventListener('pointerdown',()=>audio(),{once:true,capture:true});
 function setSnd(v){sndOn=v;try{localStorage.setItem('kzSnd',v?'1':'0')}catch(e){}if(master)master.gain.value=v?1:0;$('bsnd').textContent=v?'🔊':'🔇'}
 setSnd(sndOn);
 
@@ -957,29 +981,53 @@ function getTransport(){if(transportP)return transportP;transportP=(async()=>{
   if(window.claude&&window.claude.use){const room=await window.claude.use('room');if(room)return {kind:'room',join:async code=>{const r=await room.join('kz-'+code.toLowerCase());let mine=null;
       return {presence:p=>r.presence(p),peers:()=>{const ps=r.peers();const me_=ps.find(p=>p.sameTab);if(me_)mine=me_.peer;return ps},myPeer:()=>{const m=r.peers().find(p=>p.sameTab);return m?m.peer:mine},leave:()=>r.leave()}}};return null}
   return await firebaseTransport()})();return transportP}
-async function firebaseTransport(){
-  try{
+const onSite=!(window.claude&&window.claude.use);
+let fbP=null,fbUser=null;
+function fbInit(){if(fbP)return fbP;fbP=(async()=>{try{
     const A=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
     const U=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
     const D=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js');
     const app=A.initializeApp({apiKey:"AIzaSyB-3gm1nX0fK763kDkdt7Zto8UU7EfIUPA",authDomain:"khmer-jump.firebaseapp.com",databaseURL:"https://khmer-jump-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"khmer-jump",appId:"1:251686983357:web:f03501567d7e32f3a689d4"},'kz');
     const auth=U.getAuth(app),db=D.getDatabase(app);
+    try{await U.getRedirectResult(auth)}catch(e){}
     await new Promise(r=>{const un=U.onAuthStateChanged(auth,()=>{un();r()})});
-    if(!auth.currentUser){try{await U.signInAnonymously(auth)}catch(e){}}
-    return {kind:'firebase',needsSignIn:()=>!auth.currentUser,signIn:async()=>{await U.signInWithPopup(auth,new U.GoogleAuthProvider())},
-      join:async code=>{const id=auth.currentUser.uid.slice(0,10)+Math.random().toString(36).slice(2,8);const base=D.ref(db,'rooms/Z'+code.toUpperCase()+'/p'),mine=D.child(base,id);
-        D.onDisconnect(mine).remove();let state={},list=[],timer=null;
-        const off=D.onValue(base,sn=>{const v=sn.val()||{};list=Object.keys(v).map(k=>({peer:k,sameTab:k===id,isMe:k===id,presence:v[k]||{}}))});
-        const clean=o=>JSON.parse(JSON.stringify(o));
-        return {presence:p=>{for(const k in p){if(p[k]===null)delete state[k];else state[k]=p[k]}if(!timer)timer=setTimeout(()=>{timer=null;D.set(mine,clean(state)).catch(()=>{})},90);return Promise.resolve()},
-          peers:()=>list,myPeer:()=>id,leave:()=>{off();D.remove(mine).catch(()=>{})}}}}
-  }catch(e){return null}}
+    U.onAuthStateChanged(auth,u=>{fbUser=u;acctUI();if(u)cloudLoad()});
+    return {A,U,D,auth,db}}catch(e){return null}})();return fbP}
+async function signIn(){const F=await fbInit();if(!F)throw new Error('offline');const pr=new F.U.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  // popup first; a redirect breaks the iPhone home-screen app, so only use it when popups are blocked
+  try{await F.U.signInWithPopup(F.auth,pr)}catch(e){const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')await F.U.signInWithRedirect(F.auth,pr);else throw e}}
+async function signOutNow(){const F=await fbInit();if(F)await F.U.signOut(F.auth)}
+function acctUI(){if(!onSite)return;const b=$('bsign'),st=$('acctst');
+  if(fbUser){const nm=(fbUser.displayName||'').split(' ')[0]||'you';st.textContent='Signed in as '+nm+' · progress saved online';b.textContent='Sign out';
+    if(($('nm').value||'Player')==='Player'&&nm!=='you'){$('nm').value=nm.slice(0,12);me.name=$('nm').value;try{localStorage.setItem('kzName',$('nm').value)}catch(e){}}}
+  else{st.textContent='Sign in to play squads online and save your progress';b.textContent='Sign in with Google'}}
+// cloud save: users/<uid>/zombies (Khmer Jump keeps its own save at users/<uid>/game)
+let cloudT=null,cloudReady=false;
+cloudHook=()=>{if(!fbUser||!cloudReady)return;clearTimeout(cloudT);cloudT=setTimeout(cloudSave,2500)};
+async function cloudSave(){const F=await fbInit();if(!F||!fbUser)return;
+  try{await F.D.set(F.D.ref(F.db,'users/'+fbUser.uid+'/zombies'),{json:JSON.stringify({best:store.best|0,words:store.words,my:MY,name:me.name}),t:Date.now()})}catch(e){$('acctst').textContent='Online save failed ('+(e&&e.code||'error')+')'}}
+async function cloudLoad(){const F=await fbInit();if(!F||!fbUser)return;cloudReady=false;
+  try{const v=(await F.D.get(F.D.ref(F.db,'users/'+fbUser.uid+'/zombies'))).val();
+    if(v&&v.json){const c=JSON.parse(v.json)||{};store.best=Math.max(store.best|0,c.best|0);
+      if(c.words&&typeof c.words==='object')for(const k in c.words){const a=store.words[k]||{c:0,w:0},b=c.words[k]||{};store.words[k]={c:Math.max(a.c|0,b.c|0),w:Math.max(a.w|0,b.w|0)}}
+      if(c.my&&typeof c.my==='object'&&!MY.text.trim()){MY.text=String(c.my.text||'');MY.on=!!c.my.on;try{localStorage.setItem('kzMyWords',JSON.stringify(MY))}catch(e){}mwLabel()}
+      try{localStorage.setItem('kzStore',JSON.stringify(store))}catch(e){}$('best').textContent=store.best||'–'}
+    cloudReady=true;cloudSave()}catch(e){$('acctst').textContent='Could not load online save ('+(e&&e.code||'error')+')';cloudReady=true}}
+async function firebaseTransport(){const F=await fbInit();if(!F)return null;const {D,db}=F;
+  return {kind:'firebase',needsSignIn:()=>!fbUser,signIn,
+    join:async code=>{const id=fbUser.uid;const base=D.ref(db,'rooms/Z'+code.toUpperCase()+'/players'),mine=D.child(base,id);
+      await D.set(mine,{v:1,nm:me.name,md:'lobby',t:Date.now()});
+      D.onDisconnect(mine).remove();let state={},list=[],timer=null,lastErr='';
+      const off=D.onValue(base,sn=>{const v=sn.val()||{};list=Object.keys(v).map(k=>({peer:k,sameTab:k===id,isMe:k===id,presence:v[k]||{}}))},e=>{setNetSt('Squad connection lost ('+(e&&e.code||'error')+')')});
+      const clean=o=>JSON.parse(JSON.stringify(o));
+      return {presence:p=>{for(const k in p){if(p[k]===null)delete state[k];else state[k]=p[k]}if(!timer)timer=setTimeout(()=>{timer=null;D.set(mine,clean(state)).catch(e=>{const m=e&&e.code||'error';if(m!==lastErr){lastErr=m;toast('Online error: '+m)}})},90);return Promise.resolve()},
+        peers:()=>list,myPeer:()=>id,leave:()=>{off();D.remove(mine).catch(()=>{})}}}}}
 function setNetSt(t){$('netst').textContent=t}
 async function connect(code,asHost){
   setNetSt('Connecting…');const T=await getTransport();
   if(!T){setNetSt('Squads need this page opened in claude.ai or on the game website.');return false}
-  if(T.needsSignIn&&T.needsSignIn()){try{await T.signIn()}catch(e){setNetSt('Sign-in was cancelled.');return false}}
-  try{net=await T.join(code)}catch(e){setNetSt('Could not join that squad.');net=null;return false}
+  if(T.needsSignIn&&T.needsSignIn()){setNetSt('Sign in with Google to play squads…');try{await T.signIn()}catch(e){setNetSt('Sign-in was cancelled.');return false}for(let i=0;i<20&&!fbUser;i++)await new Promise(r=>setTimeout(r,100));if(!fbUser){setNetSt('');return false}}
+  try{net=await T.join(code)}catch(e){setNetSt('Could not join that squad'+(e&&e.code?' ('+e.code+')':'')+'.');net=null;return false}
   transportKind=T.kind;setNetSt('');isHost=asHost;
   net.presence({v:1,nm:($('nm').value||'Player').slice(0,12),md:'lobby',host:asHost?1:0,q:[]}).catch(()=>{});
   const waitPeer=()=>{const p=net.myPeer&&net.myPeer();if(p)myPeer=p};waitPeer();setTimeout(waitPeer,500);setTimeout(waitPeer,1500);
@@ -1001,7 +1049,7 @@ getTransport();
 function mwStatus(){const p=parseMy($('mwtext').value);const st=$('mwst');
   st.textContent=p.list.length+' word'+(p.list.length===1?'':'s')+' ready.'+(p.bad.length?' Couldn\'t use '+p.bad.length+' line'+(p.bad.length>1?'s':'')+' (needs both English and Khmer, or a word the game knows): '+p.bad.slice(0,5).join(' · ')+(p.bad.length>5?' …':''):'');return p}
 function mwLabel(){const n=parseMy(MY.text).list.length;const l=$('mwlabel');l.textContent=MY.on&&n?'On: '+n+' of your words':n?'Off: '+n+' words saved':'';l.classList.toggle('on-mw',MY.on&&n>0)}
-function mwSave(){MY.text=$('mwtext').value;MY.on=$('mwon').checked;try{localStorage.setItem('kzMyWords',JSON.stringify(MY))}catch(e){}mwLabel()}
+function mwSave(){MY.text=$('mwtext').value;MY.on=$('mwon').checked;try{localStorage.setItem('kzMyWords',JSON.stringify(MY))}catch(e){}mwLabel();cloudHook()}
 $('bmw').onclick=()=>{$('mwtext').value=MY.text;$('mwon').checked=MY.on;mwStatus();
   let lv=[];try{lv=JSON.parse(localStorage.getItem('khmerLevels')||'[]')}catch(e){}if(!Array.isArray(lv))lv=[];
   const box=$('mwlv');box.textContent='';lv.filter(l=>l&&typeof l.text==='string').forEach(l=>{const b=document.createElement('button');b.className='btn sm';b.textContent=String(l.name||'Level').slice(0,30);
@@ -1013,6 +1061,8 @@ $('mwsave').onclick=()=>{mwSave();$('mw').classList.remove('on');$('menu').class
 $('mwclose').onclick=()=>{$('mw').classList.remove('on');$('menu').classList.add('on')};
 $('mwclear').onclick=()=>{$('mwtext').value='';$('mwon').checked=false;mwStatus()};
 mwLabel();
+if(onSite){$('acct').style.display='';acctUI();fbInit();
+  $('bsign').onclick=async()=>{audio();try{if(fbUser)await signOutNow();else await signIn()}catch(e){$('acctst').textContent='Sign-in did not finish'+(e&&e.code?' ('+e.code+')':'')}}}
 const aimLbl=()=>{$('baim').textContent='Aim help: '+(aimHelp?'On':'Off')};aimLbl();
 $('baim').onclick=()=>{aimHelp=!aimHelp;try{localStorage.setItem('kzAim',aimHelp?'1':'0')}catch(e){}aimLbl()};
 let srcText=null;fetch('index.html',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(t&&t.startsWith('<!DOCTYPE'))srcText=t}).catch(()=>{});
