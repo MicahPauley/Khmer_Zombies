@@ -92,6 +92,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #act.held{background:var(--amber);color:#000}
 #swap{border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.5);border-radius:8px;padding:6px 10px;font-size:12px;display:none}
 #swap.on{display:block}
+#rl{border:2px solid var(--amber);background:rgba(40,25,10,.85);border-radius:10px;padding:8px 14px;font-size:14px;min-height:42px;pointer-events:auto}
+#rl:disabled{opacity:.35}
 #bl{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));font-size:11px;opacity:.6;pointer-events:none;max-width:30vw}
 #stick{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);display:none;pointer-events:none}
 #stick b{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.35)}
@@ -165,6 +167,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
   <div id="br">
     <div id="wpn"><div id="wname"></div><div id="ammo"></div></div>
     <button id="swap">Swap ⇄</button>
+    <button id="rl">Reload ⟳</button>
     <button id="act"></button>
   </div>
   <div id="bl">Left side: move · Right side: look</div>
@@ -236,16 +239,16 @@ $('best').textContent=store.best||'–';
 const WEAPONS=[
  {n:'Starter Pistol',k:'pistol',col:0x8a8f96,R:5,mag:8,res:40,cost:0},
  {n:'Revolver',k:'revolver',col:0x7a4b2a,R:7,mag:6,res:42,cost:500},
- {n:'Sawed-Off',k:'sawed',col:0x5b3a1e,R:9,mag:2,res:40,cost:750},
+ {n:'Sawed-Off',k:'sawed',col:0x5b3a1e,R:9,mag:2,res:40,cost:750,spread:2.2,range:12},
  {n:'Carbine',k:'rifle',col:0x6b7a3a,R:11,mag:45,res:270,cost:1000,burst:3},
  {n:'SMG',k:'smg',col:0x4f6d8c,R:13,mag:60,res:360,cost:1250,auto:1},
- {n:'Pump Shotgun',k:'shotgun',col:0x2f6b3a,R:15,mag:6,res:54,cost:1500},
- {n:'Marksman Rifle',k:'rifle',col:0x1f8a86,R:18,mag:10,res:90,cost:1750},
+ {n:'Pump Shotgun',k:'shotgun',col:0x2f6b3a,R:15,mag:6,res:54,cost:1500,spread:1.9,range:15},
+ {n:'Marksman Rifle',k:'rifle',col:0x1f8a86,R:18,mag:10,res:90,cost:1750,power:2,pierce:1},
  {n:'Assault Rifle',k:'ar',col:0x2a5fd0,R:21,mag:60,res:420,cost:2000,auto:1},
- {n:'Trench Gun',k:'shotgun',col:0x4b3fb8,R:24,mag:8,res:72,cost:2500},
- {n:'Light MG',k:'lmg',col:0x7a35c9,R:27,mag:100,res:600,cost:3000,auto:1},
- {n:'Sniper',k:'sniper',col:0xc23aa8,R:30,mag:5,res:60,cost:3500},
- {n:'Heavy MG',k:'lmg',col:0xc41f3a,R:34,mag:150,res:900,cost:4000,auto:1},
+ {n:'Trench Gun',k:'shotgun',col:0x4b3fb8,R:24,mag:8,res:72,cost:2500,spread:2.1,range:15},
+ {n:'Light MG',k:'lmg',col:0x7a35c9,R:27,mag:100,res:600,cost:3000,auto:1,bullet:.24},
+ {n:'Sniper',k:'sniper',col:0xc23aa8,R:30,mag:5,res:60,cost:3500,power:3.5,pierce:1},
+ {n:'Heavy MG',k:'lmg',col:0xc41f3a,R:34,mag:150,res:900,cost:4000,auto:1,bullet:.24},
  {n:'Plasma Rifle',k:'ray',col:0xff7a1a,R:38,mag:40,res:320,cost:5000,glow:1},
  {n:'Ray Gun',k:'raygun',col:0x29ff6a,R:43,mag:20,res:220,cost:6000,glow:1},
  {n:'Thunder Cannon',k:'cannon',col:0xffd23a,R:50,mag:12,res:144,cost:8000,glow:1,blast:7.5},
@@ -778,7 +781,7 @@ function renderQuiz(){
   $('qen').textContent=Q.w.en;
   for(let i=0;i<2;i++){const b=$('o'+i);b.textContent=Q.opts[i].km;b.className='km';const s=document.createElement('small');s.textContent=isTouch?'':'['+(i+1)+']';b.appendChild(s)}
 }
-let holding=false,autoT=0;
+let holding=false,autoT=0,sprayT=0;
 const isAuto=()=>!!WEAPONS[wpn().i].auto;
 function press(i){ // finger/key goes down on an answer
   if(mode!=='game'||!Q||Q.lock>0||me.down||me.dead||!isAuto())return false;audio();
@@ -786,7 +789,7 @@ function press(i){ // finger/key goes down on an answer
   if(w.mag<=0){if(w.res<=0){toast('Out of ammo — buy more at its wall');return true}startReload();return true}
   if(i!==Q.correct){answer(i);return true}
   const st=store.words[Q.w.en]||(store.words[Q.w.en]={c:0,w:0});st.c++;correctN++;saveStore();
-  sayKm(Q.opts[i].km);$('o'+i).classList.add('ok');holding=true;autoT=0;Q.lock=99;return true}
+  sayKm(Q.opts[i].km);$('o'+i).classList.add('ok');holding=true;autoT=0;sprayT=1.5;Q.lock=99;return true}
 function release(){if(!holding)return;holding=false;Q.lock=.15;setTimeout(()=>{pickWord()},150);const w=wpn();if(w.mag<=0&&w.res>0)setTimeout(startReload,200)}
 function answer(i){
   if(mode!=='game'||!Q||Q.lock>0||me.down||me.dead)return;audio();
@@ -801,7 +804,7 @@ function answer(i){
     if(!tgt)toast('Missed! Point your crosshair at a zombie');Q.lock=.3;setTimeout(()=>{pickWord()},300);setTimeout(()=>{if(w.mag<=0&&w.res>0)startReload()},W.burst?320:200)}
   else{st.w++;wrongN++;missed[Q.w.en]=Q.w.km;$('o'+i).classList.add('no');$('o'+Q.correct).classList.add('ok');tone(1800,.03,'square',.08);tone(900,.04,'square',.06,.03);toast('No shot — '+Q.w.en+' = '+Q.w.km);Q.lock=.9;setTimeout(()=>{pickWord()},900)}
   saveStore();updHUD()}
-function startReload(){const w=wpn();if(me.reload>0||w.res<=0||w.mag>=Math.round(WEAPONS[w.i].mag*capMul()))return;me.reload=1.4;tone(300,.05,'square',.1);tone(500,.05,'square',.1,1.2)}
+function startReload(){const w=wpn();if(me.reload>0||w.res<=0||w.mag>=Math.round(WEAPONS[w.i].mag*capMul()))return;me.reload=1.4;tone(300,.05,'square',.1);tone(500,.05,'square',.1,1.2);updHUD()}
 let recoil=0;
 const blastM=new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false});
 const blastS=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),blastM);blastS.visible=false;scene.add(blastS);const blastL=new THREE.PointLight(0xfff0b0,0,30,1.5);scene.add(blastL);let blastT=0;
@@ -815,6 +818,16 @@ function fire(z,mult=1){
   if(!z)return;
   if(W.blast){const v0=zVis.get(z.id);if(v0){const cx=v0.g.position.x,cz=v0.g.position.z;blastFx(cx,cz);
       for(const [id,v] of zVis){if(v.st==='dead')continue;if(Math.hypot(v.g.position.x-cx,v.g.position.z-cz)<=W.blast){splat(v.g.position.x,1.3,v.g.position.z,10);sendEv('h',id,1000)}}}return}
+  if(W.spread){const v0=zVis.get(z.id);if(!v0)return;const cx=v0.g.position.x,cz=v0.g.position.z,base=1/needWords(wpn().i,G.r);
+    for(const [id,v] of zVis){if(v.st==='dead')continue;const d=Math.hypot(v.g.position.x-cx,v.g.position.z-cz);if(d>W.spread)continue;
+      const dm=(id===z.id?(z.head?2:1.5):1)*base;splat(v.g.position.x,1.35,v.g.position.z,6);sendEv('h',id,Math.round(Math.min(1,dm)*1000))}
+    if(z.head)showHead();return}
+  if(W.pierce){const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw);let left=W.power/needWords(wpn().i,G.r)*(z.head?2:1);if(z.head)showHead();
+    const line=[...zVis].filter(([,v])=>v.st!=='dead'&&v.st!=='rise').map(([id,v])=>{const dx=v.g.position.x-me.x,dz=v.g.position.z-me.z;return {id,v,al:dx*fx+dz*fz,lat:Math.abs(dx*fz-dz*fx)}})
+      .filter(o=>o.id===z.id||(o.al>0&&o.lat<.5&&los(me.x,me.z,o.v.g.position.x,o.v.g.position.z))).sort((a,b)=>a.al-b.al);
+    const startAl=(line.find(o=>o.id===z.id)||{al:0}).al;
+    for(const o of line){if(o.al<startAl-.01)continue;if(left<=0)break;const hp=Math.max(.01,o.v.hp||1);const dm=Math.min(left,hp);left-=hp;splat(o.v.g.position.x,1.4,o.v.g.position.z,8);sendEv('h',o.id,Math.round(Math.min(1,dm)*1000+5))}
+    return}
   let dmg=mult/needWords(wpn().i,G.r);const v=zVis.get(z.id);
   if(z.head){dmg*=2;showHead()}
   if(v)splat(v.g.position.x,z.head?1.72:1.35,v.g.position.z,z.head?16:8);
@@ -952,7 +965,7 @@ function localTick(dt,now){
   recoil=Math.max(0,recoil-dt*8);gunHolder.position.set(.27+Math.sin(now/220)*.004*ml,-.26-recoil*.02+bob*.3,-.56+recoil*.08);gunHolder.rotation.x=recoil*.25;
   if(me.reload>0){me.reload-=dt;gunHolder.rotation.x=-.6*Math.sin(Math.min(1,(1.4-me.reload)/1.4)*Math.PI);if(me.reload<=0){const w=wpn(),cap=Math.round(WEAPONS[w.i].mag*capMul()),need=cap-w.mag,t=Math.min(need,w.res);w.mag+=t;w.res-=t;updHUD()}}
   if(Q&&Q.lock>0&&!holding)Q.lock-=dt;
-  if(holding){const w=wpn();if(!isAuto()||me.down){release()}else{autoT-=dt;while(autoT<=0){if(w.mag<=0){release();if(w.res>0)startReload();break}w.mag--;fire(target,.34);autoT+=.1}updHUD()}}
+  if(holding){const w=wpn();if(!isAuto()||me.down){release()}else{sprayT-=dt;if(sprayT<=0){release()}else{autoT-=dt;while(autoT<=0){if(w.mag<=0){release();if(w.res>0)startReload();break}w.mag--;fire(target,WEAPONS[w.i].bullet||.34);autoT+=.1}}updHUD()}}
   if(blastT>0){blastT-=dt;const k=1-blastT/.6;blastS.scale.setScalar(.5+k*7.5);blastM.opacity=.8*(1-k);blastL.intensity=40*(1-k);if(blastT<=0){blastS.visible=false;blastL.intensity=0}}
   // zombie damage (client-authoritative for own hearts)
   me.hitCd-=dt;
@@ -976,7 +989,7 @@ function localTick(dt,now){
   // the crosshair ray must actually pass through a zombie's body
   const assist=isTouch?.14:.06,tp=Math.tan(me.pitch);
   if(!me.down)for(const [id,v] of zVis){if(v.st==='dead'||v.st==='rise')continue;const dx=v.g.position.x-me.x,dz=v.g.position.z-me.z;
-    const along=dx*fx+dz*fz;if(along<.2||along>26)continue;const lat=Math.abs(dx*fz-dz*fx);if(lat>.36+assist)continue;
+    const along=dx*fx+dz*fz;if(along<.2||along>(WEAPONS[wpn().i].range||26))continue;const lat=Math.abs(dx*fz-dz*fx);if(lat>.36+assist)continue;
     const y=camera.position.y+tp*along-v.g.position.y;if(y<.1-assist||y>1.95+assist)continue;if(!los(me.x,me.z,v.g.position.x,v.g.position.z))continue;
     if(along<bd){bd=along;target={id,v,head:y>1.47&&y<1.95+assist*.5&&lat<.2+assist*.5}}}
   $('xh').classList.toggle('lock',!!target);$('xh').classList.toggle('head',!!(target&&target.head));
@@ -1093,7 +1106,7 @@ function allOrder(){return [myPeer,...gamePeers().map(p=>p.peer)].sort()}
 function updHUD(){
   const mh=maxHearts();let h='';for(let i=0;i<mh;i++)h+=i<me.hearts?'♥':'<i>♥</i>';$('hearts').innerHTML=h;
   $('round').textContent=G&&G.r?G.r:'';$('pts').textContent=me.points;
-  const w=wpn(),W=WEAPONS[w.i];$('wname').textContent=W.n;const a=$('ammo');a.textContent=w.mag+' / '+w.res;a.classList.toggle('low',w.mag<=2);
+  const w=wpn(),W=WEAPONS[w.i];$('wname').textContent=W.n;$('rl').disabled=!(me.reload<=0&&w.res>0&&w.mag<Math.round(W.mag*capMul()));$('rl').textContent=me.reload>0?'Reloading…':'Reload ⟳';const a=$('ammo');a.textContent=w.mag+' / '+w.res;a.classList.toggle('low',w.mag<=2);
   $('swap').classList.toggle('on',me.weps.length>1);
   const nw=needWords(w.i,G&&G.r?G.r:1);$('qinfo').textContent=nw+(nw>1?' words':' word')+' per zombie'+(me.reload>0?' · reloading':'');
   $('perks').innerHTML=PERKS.filter(p=>me.perks[p.id]).map(p=>'<b title="'+p.n+'" style="background:#'+p.col.toString(16).padStart(6,'0')+';color:#'+p.col.toString(16).padStart(6,'0')+'"></b>').join('')}
@@ -1177,6 +1190,7 @@ const act=$('act');
 act.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();actHeld=true;actEdge=true;try{act.setPointerCapture(e.pointerId)}catch(_){}});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>act.addEventListener(t,()=>{actHeld=false}));
 $('swap').addEventListener('pointerdown',e=>{e.stopPropagation();swapW()});
+$('rl').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();release();startReload()});
 // touch: left = stick, right = look
 const touches={};let stickId=null,stickO=null;const stickEl=$('stick');
 canvas.addEventListener('pointerdown',e=>{if(mode!=='game')return;audio();if(me.dead){specIdx++;return}
