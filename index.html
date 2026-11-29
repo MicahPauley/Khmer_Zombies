@@ -25,13 +25,13 @@ html,body{margin:0;height:100%;background:#05070a;color:var(--ink);overflow:hidd
 button{font:inherit;color:inherit;cursor:pointer}
 #hud{position:fixed;inset:0;pointer-events:none;display:none}
 #hud.on{display:block}
-#tl{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(78px + env(safe-area-inset-top))}
+#tl{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top))}
 #hearts{font-size:22px;letter-spacing:2px;color:var(--red);text-shadow:0 2px 4px #000}
 #hearts i{font-style:normal;color:#3a2a2a}
 #round{font:44px/1 'Black Ops One',sans-serif;color:var(--red);text-shadow:0 0 12px #600,0 3px 0 #000;margin-top:2px}
 #perks{display:flex;gap:4px;margin-top:6px}
 #perks b{width:22px;height:22px;border-radius:50%;border:2px solid #000;box-shadow:0 0 8px currentColor}
-#tr{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(78px + env(safe-area-inset-top));text-align:right}
+#tr{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));text-align:right}
 #pts{font:30px/1 'Black Ops One',sans-serif;color:var(--amber);text-shadow:0 2px 0 #000,0 0 10px #a60}
 #board{font-size:13px;margin-top:6px;line-height:1.5;text-shadow:0 1px 2px #000}
 #board div span{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #xh.head{border-color:#ffd23a;box-shadow:0 0 12px #ffd23a;transform:scale(.8)}
 #hs{position:absolute;left:50%;top:calc(50% - 22px);transform:translate(-50%,-50%);font:18px 'Black Ops One',sans-serif;color:#ffd23a;text-shadow:0 2px 0 #000;opacity:0;pointer-events:none;white-space:nowrap}
 #hs.on{animation:hs .7s ease-out}
-#pinfo{position:absolute;right:calc(124px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));max-width:min(300px,40vw);background:rgba(10,8,6,.85);border:2px solid var(--amber);border-radius:10px;padding:8px 12px;display:none;text-align:left;box-shadow:0 0 18px rgba(0,0,0,.6)}
+#pinfo{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(194px + env(safe-area-inset-bottom));max-width:min(300px,40vw);background:rgba(10,8,6,.85);border:2px solid var(--amber);border-radius:10px;padding:8px 12px;display:none;text-align:left;box-shadow:0 0 18px rgba(0,0,0,.6)}
 #pinfo.on{display:block}
 #pinfo b{display:block;font:16px 'Black Ops One',sans-serif}
 #pinfo span{display:block;font-size:14px;line-height:1.35;margin-top:3px}
@@ -77,11 +77,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #qopts .gap{display:none}
 #qopts button{pointer-events:auto;touch-action:none;min-height:44px;border-radius:10px;border:2px solid rgba(217,201,165,.8);background:rgba(34,24,15,.62);backdrop-filter:blur(2px);font-family:var(--km);font-size:22px;line-height:1.2;padding:4px 8px;box-shadow:0 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.15);letter-spacing:0}
 #qopts button:disabled{opacity:.45}
-#o0,#o1{position:absolute;top:calc(10px + env(safe-area-inset-top));width:min(250px,28vw);min-height:58px}#o0{left:calc(12px + env(safe-area-inset-left))}#o1{right:calc(12px + env(safe-area-inset-right))}
+#o0,#o1{position:absolute;bottom:calc(122px + env(safe-area-inset-bottom));width:min(170px,21vw);min-height:60px}#o1{right:calc(12px + env(safe-area-inset-right))}#o0{right:calc(22px + min(170px,21vw) + env(safe-area-inset-right))}
 #qopts button.ok{background:#1f6b2c;border-color:#7fe08f}
 #qopts button.no{background:#7a1414;border-color:#ff8a8a}
 #qopts button small{display:block;font:9px 'Special Elite',monospace;opacity:.6}
-#br{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
+#br{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:row;align-items:flex-end;gap:8px;pointer-events:auto}
 #wpn{text-align:right;text-shadow:0 2px 2px #000}
 #wname{font-size:14px}
 #ammo{font:24px/1 'Black Ops One',sans-serif}
@@ -141,7 +141,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
 #mwlv button{margin:0 6px 6px 0}
 #mwst{font-size:14px;max-width:560px}
 .on-mw{color:#7dff8a}
-@media (max-height:430px){#round{font-size:34px}#qopts button{font-size:20px}#o0,#o1{min-height:52px}#tl,#tr{top:calc(70px + env(safe-area-inset-top))}#qen{font-size:19px}#act{width:84px;height:84px}#qen{font-size:19px}}
+@media (max-height:430px){#round{font-size:34px}#qopts button{font-size:20px}#o0,#o1{min-height:54px;bottom:calc(106px + env(safe-area-inset-bottom))}#pinfo{bottom:calc(170px + env(safe-area-inset-bottom))}#qen{font-size:19px}#act{width:84px;height:84px}#qen{font-size:19px}}
 @media (prefers-reduced-motion:reduce){#msg,#toast,#hurt{transition:none}}
 </style>
 </head>
