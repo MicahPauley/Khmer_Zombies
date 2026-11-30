@@ -150,6 +150,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
 .it .sw{height:20px;border-radius:5px;margin-bottom:6px;border:1px solid rgba(255,255,255,.2)}
 .it button{margin-top:6px;width:100%;min-height:36px;border-radius:7px;border:1px solid var(--amber);background:#2a1b0c;font-size:13px}
 .it button:disabled{opacity:.45}
+.ub{height:5px;background:#222;border-radius:3px;overflow:hidden;margin-top:5px}.ub i{display:block;height:100%;background:var(--amber)}
 .rkhead{display:flex;gap:16px;align-items:center;margin:8px 0}#rkbig{width:56px;height:56px}
 #rktitle{font:28px 'Black Ops One',sans-serif}
 .xpbar{height:12px;max-width:520px;background:#1a1a1a;border:1px solid #444;border-radius:7px;overflow:hidden;margin:8px 0}
@@ -204,7 +205,7 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
   <p class="kt km">ខ្មោចឆៅ</p>
   <div class="row" id="acct" style="display:none"><button class="btn sm" id="bsign">Sign in with Google</button><span id="acctst" class="note"></span></div>
   <div class="row"><label>Name <input id="nm" maxlength="12" value="Player"></label></div>
-  <div class="row" id="prow"><button class="rankchip" id="brank"><i id="rkdot"></i><span id="rkname"></span></button><span id="coinchip"></span><button class="btn sm" id="bstore">🛒 Store</button></div>
+  <div class="row" id="prow"><button class="rankchip" id="brank"><i id="rkdot"></i><span id="rkname"></span></button><span id="coinchip"></span><button class="btn sm" id="bstore">🎖 Locker</button></div>
   <div class="row"><button class="btn sm" id="bmw">✎ My words</button><button class="btn sm" id="baim"></button><span id="mwlabel" class="note"></span></div>
   <div class="row mapsel"><button class="btn sm" id="mapprev" aria-label="Previous map">◀</button><div id="mapname"></div><button class="btn sm" id="mapnext" aria-label="Next map">▶</button></div>
   <div class="row"><button class="btn" id="bsolo">Play solo</button><button class="btn red" id="bmp">Multiplayer</button></div>
@@ -239,11 +240,11 @@ input#code{text-transform:uppercase;width:110px;letter-spacing:3px}
 </div>
 
 <div class="ov" id="store">
-  <h1>STORE</h1>
+  <h1>LOCKER</h1>
   <p class="big" id="stcoins"></p>
   <div class="row tabs" id="sttabs"><button data-c="u">Uniforms</button><button data-c="h">Headwear</button><button data-c="c">Gun camo</button><button data-c="b">Back gear</button></div>
   <div class="stwrap"><canvas id="pv" width="240" height="300"></canvas><div id="stitems"></div></div>
-  <p class="note">Earn riel (៛) in games: 100 ៛ for every kill, 10 ៛ for every word you get right, and more for each round you survive.</p>
+  <p class="note">Nothing to buy: every riel (៛) you earn adds to your total, and gear unlocks by itself when your total reaches it. Earn 100 ៛ per kill, 10 ៛ per right word, and more for each round you survive. Switch between unlocked gear any time.</p>
   <div class="row"><button class="btn sm" id="bstback">Back</button></div>
 </div>
 
@@ -317,7 +318,8 @@ const PERKS=[
 /* ---------------- progression: riel, XP, ranks, prestige ---------------- */
 const P=store.prof&&typeof store.prof==='object'?store.prof:(store.prof={});
 P.xp=Math.max(0,+P.xp||0);P.pr=clamp(P.pr|0,0,10);P.coins=Math.max(0,+P.coins||0);P.owned=Array.isArray(P.owned)?P.owned.filter(x=>typeof x==='string'):[];P.eq=P.eq&&typeof P.eq==='object'?P.eq:{};
-for(const c of ['u','h','c','b']){if(!P.owned.includes(c+'0'))P.owned.push(c+'0');if(typeof P.eq[c]!=='string'||!P.owned.includes(P.eq[c]))P.eq[c]=c+'0'}
+for(const c of ['u','h','c','b']){if(!P.owned.includes(c+'0'))P.owned.push(c+'0');if(typeof P.eq[c]!=='string')P.eq[c]=c+'0'}
+// riel earned is a lifetime total; items unlock when it reaches their price (nothing is spent)
 const TITLES=['Private','Corporal','Sergeant','Staff Sergeant','Lieutenant','Captain','Major','Lt. Colonel','Colonel','General'];
 const xpNeed=lv=>300+45*lv; // level 1→100 takes about 252,000 XP
 function lvInfo(xp){let lv=1,x=xp;while(lv<100&&x>=xpNeed(lv)){x-=xpNeed(lv);lv++}return {lv,into:x,need:lv<100?xpNeed(lv):0}}
@@ -331,7 +333,8 @@ function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveStore,2500)}
 function addXP(n,why){if(!n)return;const before=myLv();P.xp+=n;gameXP+=n;gameWhy[why]=(gameWhy[why]||0)+n;const after=myLv();
   if(after>before&&mode==='game'){showMsg('RANK UP!  '+rankTitle(after).toUpperCase()+' '+after,2.8);tone(660,.15,'triangle',.2);tone(880,.15,'triangle',.2,.12);tone(1320,.35,'triangle',.22,.24);refreshMyAura()}
   updRankUI();saveSoon()}
-function addCoins(n){P.coins+=n;gameCoins+=n;saveSoon()}
+function addCoins(n){const before=P.life;P.life+=n;P.coins=P.life;gameCoins+=n;
+  const fresh=CAT.filter(it=>it.p>before&&it.p<=P.life);if(fresh.length&&mode==='game'){toast('Unlocked: '+fresh.map(i=>i.n).join(', ')+'!');tone(988,.12,'triangle',.18);tone(1318,.2,'triangle',.18,.1)}saveSoon()}
 const MILES=[[25,150],[50,300],[100,750],[150,1000],[250,2000],[500,5000]];
 function onMyKill(){addXP(10,'Kills');addCoins(100);roundK++;for(const [n,x] of MILES)if(killsN>=n&&!milestones.has(n)){milestones.add(n);addXP(x,n+' kills in one game');toast(n+' kills! +'+x+' XP')}}
 function onMyWord(){addXP(5,'Words reviewed');addCoins(10)}
@@ -360,6 +363,8 @@ const CAT=[
 ];
 const CATI=Object.fromEntries(CAT.map(i=>[i.id,i]));
 const CATN={u:'Uniforms',h:'Headwear',c:'Gun camo',b:'Back gear'};
+if(typeof P.life!=='number'){P.life=P.coins+P.owned.reduce((n,id)=>n+(CATI[id]?CATI[id].p:0),0)} // move old saves over
+const unlocked=it=>P.life>=it.p||P.owned.includes(it.id);
 const myCos=()=>[P.eq.u,P.eq.h,P.eq.c,P.eq.b];
 
 /* ---------------- renderer / scene ---------------- */
@@ -1449,9 +1454,9 @@ async function cloudLoad(){const F=await fbInit();if(!F||!fbUser)return;cloudRea
     if(v&&v.json){const c=JSON.parse(v.json)||{};store.best=Math.max(store.best|0,c.best|0);
       if(c.words&&typeof c.words==='object')for(const k in c.words){const a=store.words[k]||{c:0,w:0},b=c.words[k]||{};store.words[k]={c:Math.max(a.c|0,b.c|0),w:Math.max(a.w|0,b.w|0)}}
       if(c.prof&&typeof c.prof==='object'){const cp=c.prof,score=q=>(q.pr|0)*1e9+(+q.xp||0);
-        if(score(cp)>score(P)){P.xp=Math.max(0,+cp.xp||0);P.pr=clamp(cp.pr|0,0,10)}P.coins=Math.max(P.coins,Math.max(0,+cp.coins||0));
+        if(score(cp)>score(P)){P.xp=Math.max(0,+cp.xp||0);P.pr=clamp(cp.pr|0,0,10)}P.life=Math.max(P.life,Math.max(0,+cp.life||0),Math.max(0,+cp.coins||0));P.coins=P.life;
         if(Array.isArray(cp.owned))for(const id of cp.owned)if(CATI[id]&&!P.owned.includes(id))P.owned.push(id);
-        if(cp.eq&&typeof cp.eq==='object')for(const k of ['u','h','c','b'])if(typeof cp.eq[k]==='string'&&P.owned.includes(cp.eq[k])&&P.eq[k]===k+'0')P.eq[k]=cp.eq[k];
+        if(cp.eq&&typeof cp.eq==='object')for(const k of ['u','h','c','b'])if(typeof cp.eq[k]==='string'&&CATI[cp.eq[k]]&&unlocked(CATI[cp.eq[k]])&&P.eq[k]===k+'0')P.eq[k]=cp.eq[k];
         updRankUI();refreshMyAura();showGun(wpn().i)}
       if(c.my&&typeof c.my==='object'&&!MY.text.trim()){MY.text=String(c.my.text||'');MY.on=!!c.my.on;try{localStorage.setItem('kzMyWords',JSON.stringify(MY))}catch(e){}mwLabel()}
       try{localStorage.setItem('kzStore',JSON.stringify(store))}catch(e){}$('best').textContent=store.best||'–'}
@@ -1521,12 +1526,12 @@ const aimLbl=()=>{$('baim').textContent='Aim help: '+(aimHelp?'On':'Off')};aimLb
 $('baim').onclick=()=>{aimHelp=!aimHelp;try{localStorage.setItem('kzAim',aimHelp?'1':'0')}catch(e){}aimLbl()};
 /* ---------------- rank + store screens ---------------- */
 function updRankUI(){const L=lvInfo(P.xp),col='#'+auraHex(L.lv,P.pr).toString(16).padStart(6,'0');
-  $('rkdot').style.color=col;$('rkdot').style.background=col;$('rkname').textContent=(P.pr?'P'+P.pr+' · ':'')+'Lv '+L.lv+' '+rankTitle(L.lv);$('coinchip').textContent=fmtR(P.coins);
+  $('rkdot').style.color=col;$('rkdot').style.background=col;$('rkname').textContent=(P.pr?'P'+P.pr+' · ':'')+'Lv '+L.lv+' '+rankTitle(L.lv);$('coinchip').textContent=fmtR(P.life)+' earned';
   $('rkbig').style.color=col;$('rkbig').style.background=col;$('rktitle').textContent=rankTitle(L.lv)+' · Level '+L.lv;
   $('rkpres').textContent=P.pr?'Prestige '+P.pr+(P.pr>=10?' (max)':''):'No prestige yet';
   $('rkbar').style.width=(L.lv>=100?100:L.into/L.need*100)+'%';
   $('rkxp').textContent=L.lv>=100?'Max level reached. '+(P.pr<10?'You can enter prestige.':'Prestige Master!'):L.into.toLocaleString('en-US')+' / '+L.need.toLocaleString('en-US')+' XP to level '+(L.lv+1);
-  $('bprest').style.display=L.lv>=100&&P.pr<10?'':'none';$('stcoins').textContent=fmtR(P.coins)}
+  $('bprest').style.display=L.lv>=100&&P.pr<10?'':'none';$('stcoins').textContent=fmtR(P.life)+' earned · '+CAT.filter(unlocked).length+' of '+CAT.length+' unlocked'}
 let prestArm=false;
 $('brank').onclick=()=>{audio();updRankUI();prestArm=false;$('bprest').textContent='Enter Prestige';$('menu').classList.remove('on');$('rankov').classList.add('on')};
 $('brkback').onclick=()=>{$('rankov').classList.remove('on');$('menu').classList.add('on')};
@@ -1542,14 +1547,17 @@ function pvStart(){const cv=$('pv');if(!pvR){try{pvR=new THREE.WebGLRenderer({ca
   cancelAnimationFrame(pvRaf);let lt=performance.now();const step=t=>{if(!$('store').classList.contains('on'))return;const d=(t-lt)/1000;lt=t;if(pvFig){pvFig.g.rotation.y+=d*.7;pvFig.g.children.forEach(c=>{if(c.userData.wing)c.rotation.y=c.userData.wing*(.5+Math.sin(t/300)*.25)})}animAuras(d,t);pvR.render(pvScene,pvCam);pvRaf=requestAnimationFrame(step)};pvRaf=requestAnimationFrame(step)}
 function renderStore(){updRankUI();document.querySelectorAll('#sttabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===stCat));
   const box=$('stitems');box.textContent='';
-  for(const it of CAT.filter(i=>i.c===stCat)){const own=P.owned.includes(it.id),eq=P.eq[it.c]===it.id;
+  for(const it of CAT.filter(i=>i.c===stCat)){const own=unlocked(it),eq=P.eq[it.c]===it.id;
     const d=document.createElement('div');d.className='it'+(stSel===it.id?' sel':'')+(eq?' eq':'');
     const sw=document.createElement('div');sw.className='sw';const c='#'+((it.col??(it.c==='h'?0x8a8f96:0x555b60))).toString(16).padStart(6,'0');
     sw.style.background=it.tex==='tiger'?'repeating-linear-gradient(60deg,#e07a1a 0 8px,#111 8px 12px)':it.tex==='jungle'?'radial-gradient(circle at 30% 40%,#4b5a2e 20%,transparent 21%),radial-gradient(circle at 70% 60%,#6b6a3a 18%,#2f3d22 19%)':it.tex==='desert'?'radial-gradient(circle at 40% 50%,#a88a56 25%,#c9b07a 26%)':it.tex==='cherry'?'radial-gradient(circle at 30% 50%,#f2a6c0 18%,#f7d6e0 19%)':it.tex==='lava'?'linear-gradient(120deg,#1a0a05,#ff5a10 45%,#1a0a05)':it.anim?'linear-gradient(90deg,#8a3aff,#3a8aff,#ff3a8a)':c;
-    const nm=document.createElement('b');nm.textContent=it.n;const pr=document.createElement('div');pr.className='pr'+(!own&&P.coins<it.p?' no':'');pr.textContent=own?'Owned':it.p?fmtR(it.p):'Free';
-    const bt=document.createElement('button');bt.textContent=eq?'Equipped':own?'Equip':'Buy';bt.disabled=eq||(!own&&P.coins<it.p);
-    bt.onclick=e=>{e.stopPropagation();if(!own){if(P.coins<it.p)return;P.coins-=it.p;P.owned.push(it.id);sfxBuy()}P.eq[it.c]=it.id;stSel=null;saveStore();if(it.c==='c')showGun(wpn().i);refreshMyAura();renderStore();if(pvR)pvBuild()};
-    d.onclick=()=>{stSel=it.id;renderStore();if(pvR)pvBuild()};d.append(sw,nm,pr,bt);box.appendChild(d)}}
+    const nm=document.createElement('b');nm.textContent=it.n;const pr=document.createElement('div');pr.className='pr'+(own?'':' no');
+    pr.textContent=own?'Unlocked':'Unlocks at '+fmtR(it.p)+' earned';
+    const bar=document.createElement('div');bar.className='ub';const bf=document.createElement('i');bf.style.width=Math.min(100,P.life/Math.max(1,it.p)*100)+'%';bar.appendChild(bf);
+    const bt=document.createElement('button');bt.textContent=eq?'Wearing':own?'Use':'Locked 🔒';bt.disabled=eq||!own;
+    bt.onclick=e=>{e.stopPropagation();if(!own)return;if(!P.owned.includes(it.id))P.owned.push(it.id);P.eq[it.c]=it.id;stSel=null;sfxBuy();saveStore();if(it.c==='c')showGun(wpn().i);refreshMyAura();renderStore();if(pvR)pvBuild()};
+    if(own){bar.style.display='none'}
+    d.onclick=()=>{stSel=it.id;renderStore();if(pvR)pvBuild()};d.append(sw,nm,pr,bar,bt);box.appendChild(d)}}
 document.querySelectorAll('#sttabs button').forEach(b=>b.onclick=()=>{stCat=b.dataset.c;stSel=null;renderStore();if(pvR)pvBuild()});
 $('bstore').onclick=()=>{audio();stSel=null;$('menu').classList.remove('on');$('store').classList.add('on');renderStore();pvStart()};
 $('bstback').onclick=()=>{stSel=null;$('store').classList.remove('on');$('menu').classList.add('on')};
